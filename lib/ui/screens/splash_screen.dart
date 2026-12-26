@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
 import 'auth_screen.dart';
 import 'home_menu_screen.dart';
 import 'onboarding_screen.dart';
@@ -89,22 +89,22 @@ class _SplashScreenState extends State<SplashScreen> {
                   width: 84,
                   height: 84,
                   decoration: BoxDecoration(
-                    color: BrutalistColors.surface,
+                    color: CafeColors.surface,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: BrutalistColors.hairline,
-                      width: BrutalistTheme.borderWidth,
+                      color: CafeColors.hairline,
+                      width: CafeTheme.borderWidth,
                     ),
                   ),
                   child: const Icon(
                     Icons.local_cafe_outlined,
                     size: 40,
-                    color: BrutalistColors.espresso,
+                    color: CafeColors.espresso,
                   ),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Cafe Bliss',
+                  'Cafe App',
                   style: Theme.of(context).textTheme.displaySmall
                       ?.copyWith(fontSize: 32, fontWeight: FontWeight.w800),
                 ),
@@ -115,7 +115,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 const SizedBox(height: 36),
                 if (_loadError != null)
-                  BrutalistCard(
+                  CafeCard(
                     child: Column(
                       children: [
                         Text(
@@ -124,21 +124,19 @@ class _SplashScreenState extends State<SplashScreen> {
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 16),
-                        BrutalistButton(label: 'Retry', onPressed: _initialize),
+                        CafeButton(label: 'Retry', onPressed: _initialize),
                       ],
                     ),
                   )
                 else
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      BrutalistTheme.pillRadius,
-                    ),
+                    borderRadius: BorderRadius.circular(CafeTheme.pillRadius),
                     child: const SizedBox(
                       width: 140,
                       height: 4,
                       child: LinearProgressIndicator(
-                        color: BrutalistColors.caramel,
-                        backgroundColor: BrutalistColors.hairline,
+                        color: CafeColors.caramel,
+                        backgroundColor: CafeColors.hairline,
                       ),
                     ),
                   ),

@@ -1,11 +1,11 @@
 {
-    "name": "Cafe Bliss",
-    "short_name": "Cafe Bliss",
+    "name": "Cafe App",
+    "short_name": "Cafe App",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#FAF7F2",
     "theme_color": "#2C1E16",
-    "description": "Cafe Bliss — Offline coffee shop pickup ordering app.",
+    "description": "Cafe App — Offline coffee shop pickup ordering app.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

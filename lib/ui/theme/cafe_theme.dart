@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-class BrutalistColors {
-  BrutalistColors._();
+class CafeColors {
+  CafeColors._();
 
   static const Color background = Color(0xFFFAF7F2); // Soft warm alabaster
   static const Color surface = Color(0xFFFFFFFF); // Pure white
@@ -21,8 +21,8 @@ class BrutalistColors {
   static const Color textSecondary = taupe;
 }
 
-class BrutalistFormatters {
-  BrutalistFormatters._();
+class CafeFormatters {
+  CafeFormatters._();
 
   static final NumberFormat _currency = NumberFormat.currency(
     symbol: '\$',
@@ -39,8 +39,8 @@ class BrutalistFormatters {
   static String orderDate(DateTime date) => _orderDate.format(date);
 }
 
-class BrutalistTheme {
-  BrutalistTheme._();
+class CafeTheme {
+  CafeTheme._();
 
   static const double borderWidth = 1.0;
   static const double cardRadius = 16.0;
@@ -51,38 +51,35 @@ class BrutalistTheme {
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
-      primary: BrutalistColors.espresso,
-      onPrimary: BrutalistColors.surface,
-      secondary: BrutalistColors.caramel,
-      onSecondary: BrutalistColors.surface,
-      error: BrutalistColors.danger,
-      onError: BrutalistColors.surface,
-      surface: BrutalistColors.surface,
-      onSurface: BrutalistColors.espresso,
+      primary: CafeColors.espresso,
+      onPrimary: CafeColors.surface,
+      secondary: CafeColors.caramel,
+      onSecondary: CafeColors.surface,
+      error: CafeColors.danger,
+      onError: CafeColors.surface,
+      surface: CafeColors.surface,
+      onSurface: CafeColors.espresso,
     );
 
     return ThemeData(
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: BrutalistColors.background,
+      scaffoldBackgroundColor: CafeColors.background,
       dividerTheme: const DividerThemeData(
-        color: BrutalistColors.hairline,
+        color: CafeColors.hairline,
         thickness: borderWidth,
         space: borderWidth,
       ),
       appBarTheme: const AppBarTheme(
-        backgroundColor: BrutalistColors.background,
-        foregroundColor: BrutalistColors.espresso,
+        backgroundColor: CafeColors.background,
+        foregroundColor: CafeColors.espresso,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: true,
         shape: Border(
-          bottom: BorderSide(
-            color: BrutalistColors.hairline,
-            width: borderWidth,
-          ),
+          bottom: BorderSide(color: CafeColors.hairline, width: borderWidth),
         ),
         titleTextStyle: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 17,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
@@ -90,96 +87,90 @@ class BrutalistTheme {
       ),
       textTheme: const TextTheme(
         displaySmall: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 30,
           fontWeight: FontWeight.w800,
           letterSpacing: -0.5,
           height: 1.15,
         ),
         headlineSmall: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 20,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 17,
           fontWeight: FontWeight.w700,
           letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
         bodyLarge: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 14.5,
           fontWeight: FontWeight.w500,
         ),
         bodyMedium: TextStyle(
-          color: BrutalistColors.taupe,
+          color: CafeColors.taupe,
           fontSize: 13,
           fontWeight: FontWeight.w400,
           height: 1.45,
         ),
         labelLarge: TextStyle(
-          color: BrutalistColors.espresso,
+          color: CafeColors.espresso,
           fontSize: 13,
           fontWeight: FontWeight.w600,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: BrutalistColors.surface,
+        fillColor: CafeColors.surface,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 13,
         ),
         hintStyle: const TextStyle(
-          color: BrutalistColors.taupe,
+          color: CafeColors.taupe,
           fontSize: 13.5,
           fontWeight: FontWeight.w400,
         ),
         labelStyle: const TextStyle(
-          color: BrutalistColors.taupe,
+          color: CafeColors.taupe,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),
           borderSide: const BorderSide(
-            color: BrutalistColors.hairline,
+            color: CafeColors.hairline,
             width: borderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),
-          borderSide: const BorderSide(
-            color: BrutalistColors.caramel,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: CafeColors.caramel, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),
           borderSide: const BorderSide(
-            color: BrutalistColors.danger,
+            color: CafeColors.danger,
             width: borderWidth,
           ),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(controlRadius),
-          borderSide: const BorderSide(
-            color: BrutalistColors.danger,
-            width: 1.5,
-          ),
+          borderSide: const BorderSide(color: CafeColors.danger, width: 1.5),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: BrutalistColors.espresso,
+        backgroundColor: CafeColors.espresso,
         contentTextStyle: const TextStyle(
-          color: BrutalistColors.surface,
+          color: CafeColors.surface,
           fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
@@ -191,14 +182,14 @@ class BrutalistTheme {
       ),
       checkboxTheme: CheckboxThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-        side: const BorderSide(color: BrutalistColors.taupe, width: 1.4),
+        side: const BorderSide(color: CafeColors.taupe, width: 1.4),
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return BrutalistColors.caramel;
+            return CafeColors.caramel;
           }
-          return BrutalistColors.surface;
+          return CafeColors.surface;
         }),
-        checkColor: WidgetStateProperty.all(BrutalistColors.surface),
+        checkColor: WidgetStateProperty.all(CafeColors.surface),
       ),
     );
   }

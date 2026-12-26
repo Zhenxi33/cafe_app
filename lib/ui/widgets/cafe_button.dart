@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
-enum BrutalistButtonVariant { primary, outlined, danger }
+enum CafeButtonVariant { primary, outlined, danger }
 
-class BrutalistButton extends StatelessWidget {
-  const BrutalistButton({
+class CafeButton extends StatelessWidget {
+  const CafeButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.variant = BrutalistButtonVariant.primary,
+    this.variant = CafeButtonVariant.primary,
     this.icon,
     this.fullWidth = true,
     this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
@@ -17,7 +17,7 @@ class BrutalistButton extends StatelessWidget {
 
   final String label;
   final VoidCallback? onPressed;
-  final BrutalistButtonVariant variant;
+  final CafeButtonVariant variant;
   final IconData? icon;
   final bool fullWidth;
   final EdgeInsetsGeometry padding;
@@ -31,27 +31,17 @@ class BrutalistButton extends StatelessWidget {
     final Color borderColor;
 
     switch (variant) {
-      case BrutalistButtonVariant.primary:
-        fillColor = isDisabled
-            ? BrutalistColors.softSurface
-            : BrutalistColors.espresso;
-        foregroundColor = isDisabled
-            ? BrutalistColors.taupe
-            : BrutalistColors.surface;
+      case CafeButtonVariant.primary:
+        fillColor = isDisabled ? CafeColors.softSurface : CafeColors.espresso;
+        foregroundColor = isDisabled ? CafeColors.taupe : CafeColors.surface;
         borderColor = fillColor;
-      case BrutalistButtonVariant.outlined:
-        fillColor = BrutalistColors.surface;
-        foregroundColor = isDisabled
-            ? BrutalistColors.taupe
-            : BrutalistColors.espresso;
-        borderColor = BrutalistColors.hairline;
-      case BrutalistButtonVariant.danger:
-        fillColor = isDisabled
-            ? BrutalistColors.softSurface
-            : BrutalistColors.danger;
-        foregroundColor = isDisabled
-            ? BrutalistColors.taupe
-            : BrutalistColors.surface;
+      case CafeButtonVariant.outlined:
+        fillColor = CafeColors.surface;
+        foregroundColor = isDisabled ? CafeColors.taupe : CafeColors.espresso;
+        borderColor = CafeColors.hairline;
+      case CafeButtonVariant.danger:
+        fillColor = isDisabled ? CafeColors.softSurface : CafeColors.danger;
+        foregroundColor = isDisabled ? CafeColors.taupe : CafeColors.surface;
         borderColor = fillColor;
     }
 
@@ -59,18 +49,15 @@ class BrutalistButton extends StatelessWidget {
       width: fullWidth ? double.infinity : null,
       decoration: BoxDecoration(
         color: fillColor,
-        borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
-        border: Border.all(
-          color: borderColor,
-          width: BrutalistTheme.borderWidth,
-        ),
+        borderRadius: BorderRadius.circular(CafeTheme.controlRadius),
+        border: Border.all(color: borderColor, width: CafeTheme.borderWidth),
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
+        borderRadius: BorderRadius.circular(CafeTheme.controlRadius),
         child: InkWell(
           onTap: onPressed,
-          borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
+          borderRadius: BorderRadius.circular(CafeTheme.controlRadius),
           child: Padding(
             padding: padding,
             child: Row(

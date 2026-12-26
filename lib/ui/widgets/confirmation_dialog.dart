@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
-import 'brutalist_button.dart';
+import '../theme/cafe_theme.dart';
+import 'cafe_button.dart';
 
-Future<bool> showBrutalistConfirmDialog({
+Future<bool> showConfirmDialog({
   required BuildContext context,
   required String title,
   required String message,
@@ -15,13 +15,13 @@ Future<bool> showBrutalistConfirmDialog({
     context: context,
     builder: (dialogContext) {
       return Dialog(
-        backgroundColor: BrutalistColors.surface,
+        backgroundColor: CafeColors.surface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(BrutalistTheme.cardRadius),
+          borderRadius: BorderRadius.circular(CafeTheme.cardRadius),
           side: const BorderSide(
-            color: BrutalistColors.hairline,
-            width: BrutalistTheme.borderWidth,
+            color: CafeColors.hairline,
+            width: CafeTheme.borderWidth,
           ),
         ),
         child: Padding(
@@ -40,9 +40,9 @@ Future<bool> showBrutalistConfirmDialog({
               Row(
                 children: [
                   Expanded(
-                    child: BrutalistButton(
+                    child: CafeButton(
                       label: cancelLabel,
-                      variant: BrutalistButtonVariant.outlined,
+                      variant: CafeButtonVariant.outlined,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 12,
@@ -52,11 +52,11 @@ Future<bool> showBrutalistConfirmDialog({
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: BrutalistButton(
+                    child: CafeButton(
                       label: confirmLabel,
                       variant: isDanger
-                          ? BrutalistButtonVariant.danger
-                          : BrutalistButtonVariant.primary,
+                          ? CafeButtonVariant.danger
+                          : CafeButtonVariant.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 12,

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/section_band.dart';
 import 'auth_screen.dart';
-import 'order_confirmation_screen.dart';
 
 class ProfileSettingsScreen extends StatefulWidget {
   const ProfileSettingsScreen({super.key, required this.state});
@@ -20,59 +18,94 @@ class ProfileSettingsScreen extends StatefulWidget {
 }
 
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
+  static const List<String> _sexOptions = ['Male', 'Female', 'Other'];
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final RegExp _phonePattern = RegExp(r'^[0-9+\-\s()]+$');
+
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  String _selectedSex = '';
   bool _isSaving = false;
   bool _isLoggingOut = false;
 
   @override
   void initState() {
     super.initState();
-    _nameController.text = widget.state.profile.name;
+    final profile = widget.state.profile;
+    _nameController.text = profile.name;
+    _phoneController.text = profile.phone;
+    _emailController.text = profile.email;
+    _selectedSex = profile.sex;
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
     super.dispose();
   }
 
   Future<void> _saveProfile() async {
     if (_isSaving) return;
     final name = _nameController.text.trim();
+    final phone = _phoneController.text.trim();
+    final email = _emailController.text.trim();
 
     if (name.length < 2) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Name must be at least 2 characters')),
-        );
+      _showMessage('Name must be at least 2 characters');
       return;
     }
 
+    if (phone.isNotEmpty) {
+      final digitsOnly = phone.replaceAll(RegExp(r'\D'), '');
+      if (!_phonePattern.hasMatch(phone) || digitsOnly.length < 8) {
+        _showMessage('Enter a valid phone number (at least 8 digits)');
+        return;
+      }
+    }
+
+    if (!_emailPattern.hasMatch(email)) {
+      _showMessage('Enter a valid email address');
+      return;
+    }
+
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'Save Changes',
+      message: 'Save your updated profile details?',
+      confirmLabel: 'Save',
+    );
+    if (!confirmed || !mounted || _isSaving) return;
+
     setState(() => _isSaving = true);
     try {
-      await widget.state.updateProfile(name: name);
+      await widget.state.updateProfile(
+        name: name,
+        email: email,
+        sex: _selectedSex,
+        phone: phone,
+      );
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Profile saved')));
+      _showMessage('Profile saved');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(
-            content: Text('Could not save profile. Please try again.'),
-          ),
-        );
+      _showMessage('Could not save profile. Please try again.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
   }
 
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _logout() async {
     if (_isLoggingOut) return;
-    final confirmed = await showBrutalistConfirmDialog(
+    final confirmed = await showConfirmDialog(
       context: context,
       title: 'Log Out',
       message: 'Are you sure you want to log out of this account?',
@@ -108,16 +141,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       listenable: widget.state,
       builder: (context, _) {
         final profile = widget.state.profile;
-        final orderHistory = widget.state.orderHistory;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('Profile & Settings')),
+          appBar: AppBar(title: const Text('Profile')),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BrutalistCard(
+                CafeCard(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
@@ -125,14 +157,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         width: 54,
                         height: 54,
                         decoration: const BoxDecoration(
-                          color: BrutalistColors.softSurface,
+                          color: CafeColors.softSurface,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           profile.firstName.substring(0, 1),
                           style: const TextStyle(
-                            color: BrutalistColors.espresso,
+                            color: CafeColors.espresso,
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
                           ),
@@ -145,7 +177,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           children: [
                             Text(
                               profile.name.isEmpty
-                                  ? 'Cafe Bliss Member'
+                                  ? 'Cafe App Member'
                                   : profile.name,
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
@@ -164,7 +196,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 ),
                 const SizedBox(height: 20),
                 const SectionBand(title: 'Account Details'),
-                BrutalistCard(
+                CafeCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -175,12 +207,101 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       const SizedBox(height: 6),
                       TextField(
                         controller: _nameController,
+                        textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'e.g. Hem Eamsocheat',
+                          prefixIcon: Icon(
+                            Icons.person_outline_rounded,
+                            color: CafeColors.taupe,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      BrutalistButton(
+                      const SizedBox(height: 14),
+                      Text(
+                        'Sex',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _sexOptions.map((option) {
+                          final selected = _selectedSex == option;
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() => _selectedSex = option);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 9,
+                              ),
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? CafeColors.espresso
+                                    : CafeColors.softSurface,
+                                borderRadius: BorderRadius.circular(
+                                  CafeTheme.pillRadius,
+                                ),
+                                border: Border.all(
+                                  color: selected
+                                      ? CafeColors.espresso
+                                      : CafeColors.hairline,
+                                  width: CafeTheme.borderWidth,
+                                ),
+                              ),
+                              child: Text(
+                                option,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: selected
+                                      ? CafeColors.surface
+                                      : CafeColors.espresso,
+                                ),
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Phone Number',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          hintText: 'e.g. 012 345 678',
+                          prefixIcon: Icon(
+                            Icons.phone_outlined,
+                            color: CafeColors.taupe,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Email',
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.done,
+                        decoration: const InputDecoration(
+                          hintText: 'you@example.com',
+                          prefixIcon: Icon(
+                            Icons.mail_outline_rounded,
+                            color: CafeColors.taupe,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      CafeButton(
                         label: 'Save Changes',
                         onPressed: _isSaving ? null : _saveProfile,
                       ),
@@ -188,85 +309,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                SectionBand(
-                  title: 'Recent Orders',
-                  trailing: '${orderHistory.length}',
-                ),
-                if (orderHistory.isEmpty)
-                  BrutalistCard(
-                    child: Text(
-                      'No orders placed yet. Your pickup receipts will appear here.',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                  )
-                else
-                  Column(
-                    children: orderHistory.map((order) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 10),
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => OrderConfirmationScreen(
-                                  state: widget.state,
-                                  order: order,
-                                ),
-                              ),
-                            );
-                          },
-                          child: BrutalistCard(
-                            padding: const EdgeInsets.all(14),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Order ${order.id} • ${order.totalItems} items',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium,
-                                      ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        BrutalistFormatters.orderDate(
-                                          order.createdAt,
-                                        ),
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium
-                                            ?.copyWith(fontSize: 12),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    BrutalistBadge.forTag(order.status.label),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      BrutalistFormatters.price(order.total),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                const SizedBox(height: 20),
-                BrutalistButton(
+                CafeButton(
                   label: 'Log Out',
-                  variant: BrutalistButtonVariant.danger,
+                  variant: CafeButtonVariant.danger,
                   onPressed: _isLoggingOut ? null : _logout,
                 ),
               ],

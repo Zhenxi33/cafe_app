@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
-class BrutalistCard extends StatelessWidget {
-  const BrutalistCard({
+class CafeCard extends StatelessWidget {
+  const CafeCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
     this.color,
-    this.radius = BrutalistTheme.cardRadius,
+    this.radius = CafeTheme.cardRadius,
   });
 
   final Widget child;
@@ -20,11 +20,11 @@ class BrutalistCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: color ?? BrutalistColors.surface,
+        color: color ?? CafeColors.surface,
         borderRadius: BorderRadius.circular(radius),
         border: Border.all(
-          color: BrutalistColors.hairline,
-          width: BrutalistTheme.borderWidth,
+          color: CafeColors.hairline,
+          width: CafeTheme.borderWidth,
         ),
       ),
       child: Material(

@@ -4,14 +4,15 @@ import '../../data/mock_drinks.dart';
 import '../../model/drink.dart';
 import '../../model/order.dart';
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_badge.dart';
+import '../widgets/cafe_card.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/section_band.dart';
 import 'cart_screen.dart';
 import 'favorites_screen.dart';
 import 'order_confirmation_screen.dart';
+import 'orders_screen.dart';
 import 'product_detail_screen.dart';
 import 'profile_settings_screen.dart';
 
@@ -100,122 +101,10 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
   }
 
   void _openMyOrders() {
-    final active = widget.state.activeOrders;
-    if (active.length > 1) {
-      _showActiveOrdersSheet(active);
-      return;
-    }
-    final lastOrder = widget.state.lastOrder;
-    if (lastOrder != null) {
-      _openLastOrder(lastOrder);
-    } else {
-      _openCart();
-    }
-  }
-
-  void _showActiveOrdersSheet(List<CafeOrder> orders) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: BrutalistColors.background,
-      elevation: 0,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        side: BorderSide(
-          color: BrutalistColors.hairline,
-          width: BrutalistTheme.borderWidth,
-        ),
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => OrdersScreen(state: widget.state),
       ),
-      builder: (sheetContext) {
-        return SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Active Orders (${orders.length})',
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Select an order to view its live pickup tracker',
-                  style: Theme.of(sheetContext).textTheme.bodyMedium,
-                ),
-                const SizedBox(height: 14),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: orders
-                          .map(
-                            (order) => Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: GestureDetector(
-                                onTap: () {
-                                  Navigator.of(sheetContext).pop();
-                                  _openLastOrder(order);
-                                },
-                                child: BrutalistCard(
-                                  padding: const EdgeInsets.all(14),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              'Order ${order.id} • ${order.totalItems} items',
-                                              style: Theme.of(sheetContext)
-                                                  .textTheme
-                                                  .titleMedium,
-                                            ),
-                                            const SizedBox(height: 2),
-                                            Text(
-                                              order.status.displayStep,
-                                              style: Theme.of(sheetContext)
-                                                  .textTheme
-                                                  .bodyMedium
-                                                  ?.copyWith(fontSize: 12),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          BrutalistBadge.forTag(
-                                            order.status.label,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            BrutalistFormatters.price(
-                                              order.total,
-                                            ),
-                                            style: Theme.of(sheetContext)
-                                                .textTheme
-                                                .labelLarge,
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
     );
   }
 
@@ -251,9 +140,11 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text('${drink.name} added to cart'),
+            persist: false,
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'View Cart',
-              textColor: BrutalistColors.caramel,
+              textColor: CafeColors.caramel,
               onPressed: _openCart,
             ),
           ),
@@ -345,14 +236,14 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     sliver: SliverToBoxAdapter(
-                      child: BrutalistCard(
+                      child: CafeCard(
                         padding: const EdgeInsets.all(24),
                         child: Column(
                           children: [
                             const Icon(
                               Icons.search_off_rounded,
                               size: 36,
-                              color: BrutalistColors.taupe,
+                              color: CafeColors.taupe,
                             ),
                             const SizedBox(height: 10),
                             Text(
@@ -420,14 +311,14 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
           width: 42,
           height: 42,
           decoration: const BoxDecoration(
-            color: BrutalistColors.softSurface,
+            color: CafeColors.softSurface,
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
           child: Text(
             displayName.substring(0, 1).toUpperCase(),
             style: const TextStyle(
-              color: BrutalistColors.espresso,
+              color: CafeColors.espresso,
               fontWeight: FontWeight.w700,
               fontSize: 16,
             ),
@@ -462,7 +353,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                 const Icon(
                   Icons.shopping_bag_outlined,
                   size: 26,
-                  color: BrutalistColors.espresso,
+                  color: CafeColors.espresso,
                 ),
                 if (count > 0)
                   Positioned(
@@ -474,7 +365,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                         vertical: 1.5,
                       ),
                       decoration: const BoxDecoration(
-                        color: BrutalistColors.caramel,
+                        color: CafeColors.caramel,
                         shape: BoxShape.circle,
                       ),
                       constraints: const BoxConstraints(
@@ -485,7 +376,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                       child: Text(
                         '$count',
                         style: const TextStyle(
-                          color: BrutalistColors.surface,
+                          color: CafeColors.surface,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -507,7 +398,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
         hintText: 'Search coffee, matcha, bakery...',
         prefixIcon: const Icon(
           Icons.search_rounded,
-          color: BrutalistColors.taupe,
+          color: CafeColors.taupe,
           size: 20,
         ),
         suffixIcon: _searchQuery.isNotEmpty
@@ -515,7 +406,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                 onPressed: _searchController.clear,
                 icon: const Icon(
                   Icons.close_rounded,
-                  color: BrutalistColors.taupe,
+                  color: CafeColors.taupe,
                   size: 18,
                 ),
               )
@@ -532,11 +423,9 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
     final hasMultiple = activeOrders.length > 1;
 
     return InkWell(
-      onTap: hasMultiple
-          ? () => _showActiveOrdersSheet(activeOrders)
-          : () => _openLastOrder(latest),
-      borderRadius: BorderRadius.circular(BrutalistTheme.cardRadius),
-      child: BrutalistCard(
+      onTap: hasMultiple ? _openMyOrders : () => _openLastOrder(latest),
+      borderRadius: BorderRadius.circular(CafeTheme.cardRadius),
+      child: CafeCard(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
           children: [
@@ -544,13 +433,13 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
               width: 36,
               height: 36,
               decoration: const BoxDecoration(
-                color: BrutalistColors.softSurface,
+                color: CafeColors.softSurface,
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.local_cafe_outlined,
                 size: 18,
-                color: BrutalistColors.caramel,
+                color: CafeColors.caramel,
               ),
             ),
             const SizedBox(width: 12),
@@ -568,7 +457,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                   const SizedBox(height: 2),
                   Text(
                     hasMultiple
-                        ? 'Latest: ${latest.id} • Tap to choose order'
+                        ? 'Latest: ${latest.id} • Tap to view all orders'
                         : 'Tap to track pickup status',
                     style: Theme.of(context).textTheme.bodyMedium
                         ?.copyWith(fontSize: 12),
@@ -576,10 +465,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                 ],
               ),
             ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: BrutalistColors.taupe,
-            ),
+            const Icon(Icons.chevron_right_rounded, color: CafeColors.taupe),
           ],
         ),
       ),
@@ -589,11 +475,11 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
   Widget _buildBottomNav() {
     return Container(
       decoration: const BoxDecoration(
-        color: BrutalistColors.surface,
+        color: CafeColors.surface,
         border: Border(
           top: BorderSide(
-            color: BrutalistColors.hairline,
-            width: BrutalistTheme.borderWidth,
+            color: CafeColors.hairline,
+            width: CafeTheme.borderWidth,
           ),
         ),
       ),
@@ -650,15 +536,11 @@ class _CategoryPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
-          color: selected
-              ? BrutalistColors.espresso
-              : BrutalistColors.softSurface,
-          borderRadius: BorderRadius.circular(BrutalistTheme.pillRadius),
+          color: selected ? CafeColors.espresso : CafeColors.softSurface,
+          borderRadius: BorderRadius.circular(CafeTheme.pillRadius),
           border: Border.all(
-            color: selected
-                ? BrutalistColors.espresso
-                : BrutalistColors.hairline,
-            width: BrutalistTheme.borderWidth,
+            color: selected ? CafeColors.espresso : CafeColors.hairline,
+            width: CafeTheme.borderWidth,
           ),
         ),
         alignment: Alignment.center,
@@ -667,9 +549,7 @@ class _CategoryPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? BrutalistColors.surface
-                : BrutalistColors.espresso,
+            color: selected ? CafeColors.surface : CafeColors.espresso,
           ),
         ),
       ),
@@ -696,7 +576,7 @@ class _DrinkGridCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: onTap,
-      child: BrutalistCard(
+      child: CafeCard(
         padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -719,7 +599,7 @@ class _DrinkGridCard extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: BrutalistColors.surface.withValues(alpha: 0.9),
+                          color: CafeColors.surface.withValues(alpha: 0.9),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
@@ -728,8 +608,8 @@ class _DrinkGridCard extends StatelessWidget {
                               : Icons.favorite_border_rounded,
                           size: 16,
                           color: isFavorite
-                              ? BrutalistColors.danger
-                              : BrutalistColors.espresso,
+                              ? CafeColors.danger
+                              : CafeColors.espresso,
                         ),
                       ),
                     ),
@@ -755,7 +635,7 @@ class _DrinkGridCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              BrutalistFormatters.price(drink.price),
+              CafeFormatters.price(drink.price),
               style: Theme.of(context).textTheme.titleMedium
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
@@ -766,8 +646,8 @@ class _DrinkGridCard extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: drink.badge != null
-                        ? BrutalistBadge.forTag(drink.badge!)
-                        : BrutalistBadge.forTag(drink.category),
+                        ? CafeBadge.forTag(drink.badge!)
+                        : CafeBadge.forTag(drink.category),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -777,13 +657,13 @@ class _DrinkGridCard extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: const BoxDecoration(
-                      color: BrutalistColors.caramel,
+                      color: CafeColors.caramel,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.add_rounded,
                       size: 17,
-                      color: BrutalistColors.surface,
+                      color: CafeColors.surface,
                     ),
                   ),
                 ),
@@ -811,7 +691,7 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? BrutalistColors.espresso : BrutalistColors.taupe;
+    final color = active ? CafeColors.espresso : CafeColors.taupe;
     return Expanded(
       child: InkWell(
         onTap: onTap,

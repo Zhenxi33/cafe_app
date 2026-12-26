@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
 class QuantityStepper extends StatelessWidget {
   const QuantityStepper({
@@ -31,20 +31,20 @@ class QuantityStepper extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               color: onDecrement == null
-                  ? BrutalistColors.softSurface
-                  : BrutalistColors.surface,
+                  ? CafeColors.softSurface
+                  : CafeColors.surface,
               shape: BoxShape.circle,
               border: Border.all(
-                color: BrutalistColors.hairline,
-                width: BrutalistTheme.borderWidth,
+                color: CafeColors.hairline,
+                width: CafeTheme.borderWidth,
               ),
             ),
             child: Icon(
               Icons.remove_rounded,
               size: iconSize,
               color: onDecrement == null
-                  ? BrutalistColors.taupe
-                  : BrutalistColors.espresso,
+                  ? CafeColors.taupe
+                  : CafeColors.espresso,
             ),
           ),
         ),
@@ -56,7 +56,7 @@ class QuantityStepper extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: compact ? 14 : 16,
-              color: BrutalistColors.espresso,
+              color: CafeColors.espresso,
             ),
           ),
         ),
@@ -66,13 +66,13 @@ class QuantityStepper extends StatelessWidget {
             width: size,
             height: size,
             decoration: const BoxDecoration(
-              color: BrutalistColors.caramel,
+              color: CafeColors.caramel,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.add_rounded,
               size: iconSize,
-              color: BrutalistColors.surface,
+              color: CafeColors.surface,
             ),
           ),
         ),

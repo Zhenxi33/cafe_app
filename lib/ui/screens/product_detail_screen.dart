@@ -4,10 +4,10 @@ import '../../model/cart_item.dart';
 import '../../model/drink.dart';
 import '../../service/cart_service.dart';
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_badge.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/quantity_stepper.dart';
 import 'cart_screen.dart';
@@ -79,9 +79,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ..showSnackBar(
           SnackBar(
             content: Text('${widget.drink.name} added to cart'),
+            persist: false,
+            duration: const Duration(seconds: 4),
             action: SnackBarAction(
               label: 'View Cart',
-              textColor: BrutalistColors.caramel,
+              textColor: CafeColors.caramel,
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -141,9 +143,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   isFav
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
-                  color: isFav
-                      ? BrutalistColors.danger
-                      : BrutalistColors.espresso,
+                  color: isFav ? CafeColors.danger : CafeColors.espresso,
                 ),
               );
             },
@@ -167,7 +167,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   Positioned(
                     top: 12,
                     left: 12,
-                    child: BrutalistBadge.forTag(drink.badge!),
+                    child: CafeBadge.forTag(drink.badge!),
                   ),
               ],
             ),
@@ -179,7 +179,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BrutalistBadge.forTag(drink.category),
+                      CafeBadge.forTag(drink.category),
                       const SizedBox(height: 8),
                       Text(
                         drink.name,
@@ -190,9 +190,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
                 const SizedBox(width: 12),
                 Text(
-                  BrutalistFormatters.price(drink.price),
+                  CafeFormatters.price(drink.price),
                   style: Theme.of(context).textTheme.headlineSmall
-                      ?.copyWith(color: BrutalistColors.caramel),
+                      ?.copyWith(color: CafeColors.caramel),
                 ),
               ],
             ),
@@ -212,7 +212,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   final extra = CartItem.sizeExtra(size);
                   final label = extra == 0
                       ? size
-                      : '$size (+${BrutalistFormatters.price(extra)})';
+                      : '$size (+${CafeFormatters.price(extra)})';
                   return Expanded(
                     child: Padding(
                       padding: EdgeInsets.only(
@@ -258,7 +258,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               const SizedBox(height: 18),
               const _SectionTitle(title: 'Optional Add-Ons'),
               const SizedBox(height: 10),
-              BrutalistCard(
+              CafeCard(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
@@ -284,9 +284,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                       secondary: Text(
-                        '+${BrutalistFormatters.price(addOn.price)}',
+                        '+${CafeFormatters.price(addOn.price)}',
                         style: Theme.of(context).textTheme.labelLarge
-                            ?.copyWith(color: BrutalistColors.caramel),
+                            ?.copyWith(color: CafeColors.caramel),
                       ),
                     );
                   }).toList(),
@@ -317,18 +317,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: BrutalistColors.surface,
+          color: CafeColors.surface,
           border: Border(
             top: BorderSide(
-              color: BrutalistColors.hairline,
-              width: BrutalistTheme.borderWidth,
+              color: CafeColors.hairline,
+              width: CafeTheme.borderWidth,
             ),
           ),
         ),
         child: SafeArea(
           top: false,
-          child: BrutalistButton(
-            label: 'Add to Cart • ${BrutalistFormatters.price(_totalPrice)}',
+          child: CafeButton(
+            label: 'Add to Cart • ${CafeFormatters.price(_totalPrice)}',
             onPressed: _isAdding ? null : _addToCart,
           ),
         ),
@@ -366,13 +366,11 @@ class _OptionPill extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? BrutalistColors.espresso : BrutalistColors.surface,
-          borderRadius: BorderRadius.circular(BrutalistTheme.pillRadius),
+          color: selected ? CafeColors.espresso : CafeColors.surface,
+          borderRadius: BorderRadius.circular(CafeTheme.pillRadius),
           border: Border.all(
-            color: selected
-                ? BrutalistColors.espresso
-                : BrutalistColors.hairline,
-            width: BrutalistTheme.borderWidth,
+            color: selected ? CafeColors.espresso : CafeColors.hairline,
+            width: CafeTheme.borderWidth,
           ),
         ),
         child: Text(
@@ -381,9 +379,7 @@ class _OptionPill extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? BrutalistColors.surface
-                : BrutalistColors.espresso,
+            color: selected ? CafeColors.surface : CafeColors.espresso,
           ),
         ),
       ),

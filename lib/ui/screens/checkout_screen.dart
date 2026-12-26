@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
+import '../widgets/confirmation_dialog.dart';
 import '../widgets/section_band.dart';
 import 'order_confirmation_screen.dart';
 
@@ -22,6 +23,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Future<void> _placeOrder() async {
     if (widget.state.isCartEmpty || _isPlacingOrder) return;
+
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'Place Order',
+      message:
+          'Confirm your pickup order for ${CafeFormatters.price(widget.state.cartSubtotal)} (Cash at counter)?',
+      confirmLabel: 'Confirm',
+    );
+    if (!confirmed || !mounted || widget.state.isCartEmpty || _isPlacingOrder) {
+      return;
+    }
 
     setState(() => _isPlacingOrder = true);
 
@@ -70,7 +82,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SectionBand(title: 'Store Pickup'),
-                  BrutalistCard(
+                  CafeCard(
                     padding: const EdgeInsets.all(14),
                     child: Row(
                       children: [
@@ -78,13 +90,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           width: 42,
                           height: 42,
                           decoration: const BoxDecoration(
-                            color: BrutalistColors.softSurface,
+                            color: CafeColors.softSurface,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.storefront_outlined,
                             size: 20,
-                            color: BrutalistColors.caramel,
+                            color: CafeColors.caramel,
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -93,12 +105,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Cafe Bliss Pickup Counter',
+                                'Cafe App Pickup Counter',
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Ready in ~6 minutes • Show your order number at the counter',
+                                'Ready in ~8 seconds (demo) • Show your order number at the counter',
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontSize: 12),
                               ),
@@ -110,7 +122,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   ),
                   const SizedBox(height: 20),
                   const SectionBand(title: 'Payment Method'),
-                  BrutalistCard(
+                  CafeCard(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 13,
@@ -120,7 +132,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const Icon(
                           Icons.payments_outlined,
                           size: 22,
-                          color: BrutalistColors.caramel,
+                          color: CafeColors.caramel,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -141,14 +153,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         const Icon(
                           Icons.check_circle_rounded,
-                          color: BrutalistColors.caramel,
+                          color: CafeColors.caramel,
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 20),
                   const SectionBand(title: 'Order Summary'),
-                  BrutalistCard(
+                  CafeCard(
                     child: items.isEmpty
                         ? Text(
                             'Your cart is currently empty.',
@@ -169,7 +181,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                             .textTheme
                                             .labelLarge
                                             ?.copyWith(
-                                              color: BrutalistColors.caramel,
+                                              color: CafeColors.caramel,
                                             ),
                                       ),
                                       const SizedBox(width: 10),
@@ -196,7 +208,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
-                                        '(${BrutalistFormatters.price(item.totalPrice)})',
+                                        '(${CafeFormatters.price(item.totalPrice)})',
                                         style: Theme.of(context)
                                             .textTheme
                                             .bodyMedium,
@@ -217,7 +229,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                         .titleLarge,
                                   ),
                                   Text(
-                                    BrutalistFormatters.price(total),
+                                    CafeFormatters.price(total),
                                     style: Theme.of(context)
                                         .textTheme
                                         .headlineSmall,
@@ -233,20 +245,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             bottomNavigationBar: Container(
               padding: const EdgeInsets.all(16),
               decoration: const BoxDecoration(
-                color: BrutalistColors.surface,
+                color: CafeColors.surface,
                 border: Border(
                   top: BorderSide(
-                    color: BrutalistColors.hairline,
-                    width: BrutalistTheme.borderWidth,
+                    color: CafeColors.hairline,
+                    width: CafeTheme.borderWidth,
                   ),
                 ),
               ),
               child: SafeArea(
                 top: false,
-                child: BrutalistButton(
+                child: CafeButton(
                   label: _isPlacingOrder
                       ? 'Placing Order...'
-                      : 'Place Order • ${BrutalistFormatters.price(total)}',
+                      : 'Place Order • ${CafeFormatters.price(total)}',
                   onPressed: canPlaceOrder ? _placeOrder : null,
                 ),
               ),

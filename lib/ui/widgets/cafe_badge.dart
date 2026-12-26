@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
-class BrutalistBadge extends StatelessWidget {
-  const BrutalistBadge({
+class CafeBadge extends StatelessWidget {
+  const CafeBadge({
     super.key,
     required this.label,
     this.highlighted = false,
@@ -14,12 +14,12 @@ class BrutalistBadge extends StatelessWidget {
   final bool highlighted;
   final bool inverted;
 
-  factory BrutalistBadge.forTag(String tag, {Key? key}) {
+  factory CafeBadge.forTag(String tag, {Key? key}) {
     final normalized = tag.toUpperCase();
     final isHighlight = normalized == 'BEST SELLER' || normalized == 'NEW';
     final isDone = normalized == 'COMPLETED' || normalized == 'READY';
     final display = _toTitleCase(tag);
-    return BrutalistBadge(
+    return CafeBadge(
       key: key,
       label: isHighlight ? '★ $display' : display,
       highlighted: isHighlight,
@@ -45,21 +45,21 @@ class BrutalistBadge extends StatelessWidget {
     final Color fg;
 
     if (inverted) {
-      bg = BrutalistColors.espresso;
-      fg = BrutalistColors.surface;
+      bg = CafeColors.espresso;
+      fg = CafeColors.surface;
     } else if (highlighted) {
-      bg = BrutalistColors.softSurface;
-      fg = BrutalistColors.caramel;
+      bg = CafeColors.softSurface;
+      fg = CafeColors.caramel;
     } else {
-      bg = BrutalistColors.softSurface;
-      fg = BrutalistColors.taupe;
+      bg = CafeColors.softSurface;
+      fg = CafeColors.taupe;
     }
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(BrutalistTheme.pillRadius),
+        borderRadius: BorderRadius.circular(CafeTheme.pillRadius),
       ),
       child: Text(
         label,

@@ -93,21 +93,75 @@ void main() {
     expect(() => CafeOrder.fromJson(emptyItems), throwsFormatException);
   });
 
-  test('UserProfile empty state defaults to FRIEND firstName', () {
+  test('UserProfile empty state, password verification, and legacy JSON compatibility', () {
     expect(UserProfile.empty.name, isEmpty);
     expect(UserProfile.empty.email, isEmpty);
+    expect(UserProfile.empty.hasRegisteredAccount, isFalse);
     expect(UserProfile.empty.firstName, 'FRIEND');
     expect(UserProfile.empty.displayFirstName, 'Friend');
 
-    const profile = UserProfile(
+    final hash = UserProfile.hashDemoPassword('secret123');
+    expect(hash, isNotEmpty);
+    expect(hash, isNot(contains('secret123')));
+
+    final profile = UserProfile(
       name: 'Hem Eamsocheat',
-      email: 'hem@cafebliss.app',
+      email: 'hem@cafeapp.app',
+      sex: 'Male',
+      phone: '012 345 678',
+      passwordHash: hash,
     );
     expect(profile.displayFirstName, 'Hem');
+    expect(profile.sex, 'Male');
+    expect(profile.phone, '012 345 678');
+    expect(profile.hasRegisteredAccount, isTrue);
+    expect(
+      profile.matchesCredentials(
+        email: 'HEM@cafeapp.app',
+        password: 'secret123',
+      ),
+      isTrue,
+    );
+    expect(
+      profile.matchesCredentials(
+        email: 'hem@cafeapp.app',
+        password: 'wrong999',
+      ),
+      isFalse,
+    );
+    expect(
+      profile.matchesCredentials(
+        email: 'other@cafeapp.app',
+        password: 'secret123',
+      ),
+      isFalse,
+    );
     expect(UserProfile.fromJson(profile.toJson()), profile);
+
+    // Legacy v1 JSON without passwordHash loads safely without granting login
+    final legacy = UserProfile.fromJson({
+      'name': 'Hem',
+      'email': 'hem@cafeapp.app',
+    });
+    expect(legacy.hasRegisteredAccount, isFalse);
+    expect(
+      legacy.matchesCredentials(
+        email: 'hem@cafeapp.app',
+        password: 'secret123',
+      ),
+      isFalse,
+    );
 
     expect(
       () => UserProfile.fromJson({'name': 123, 'email': 'a@b.com'}),
+      throwsFormatException,
+    );
+    expect(
+      () => UserProfile.fromJson({
+        'name': 'Hem',
+        'email': 'a@b.com',
+        'passwordHash': 42,
+      }),
       throwsFormatException,
     );
   });

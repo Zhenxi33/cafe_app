@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
-import 'brutalist_button.dart';
-import 'brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import 'cafe_button.dart';
+import 'cafe_card.dart';
 
 class EmptyStateCard extends StatelessWidget {
   const EmptyStateCard({
@@ -25,7 +25,7 @@ class EmptyStateCard extends StatelessWidget {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: BrutalistCard(
+        child: CafeCard(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -34,10 +34,10 @@ class EmptyStateCard extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: const BoxDecoration(
-                  color: BrutalistColors.softSurface,
+                  color: CafeColors.softSurface,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: 28, color: BrutalistColors.caramel),
+                child: Icon(icon, size: 28, color: CafeColors.caramel),
               ),
               const SizedBox(height: 16),
               Text(
@@ -52,7 +52,7 @@ class EmptyStateCard extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
-              BrutalistButton(label: actionLabel, onPressed: onAction),
+              CafeButton(label: actionLabel, onPressed: onAction),
             ],
           ),
         ),

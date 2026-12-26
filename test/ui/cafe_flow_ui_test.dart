@@ -3,7 +3,7 @@ import 'package:cafe_app/main.dart';
 import 'package:cafe_app/state/cafe_app_state.dart';
 import 'package:cafe_app/storage/local_storage.dart';
 import 'package:cafe_app/ui/screens/order_confirmation_screen.dart';
-import 'package:cafe_app/ui/theme/brutalist_theme.dart';
+import 'package:cafe_app/ui/theme/cafe_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -55,7 +55,7 @@ void main() {
       await tester.enterText(find.byType(TextFormField).at(0), 'Dara Sok');
       await tester.enterText(
         find.byType(TextFormField).at(1),
-        'dara@cafebliss.app',
+        'dara@cafeapp.app',
       );
       await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
       await _tap(tester, 'Create Account');
@@ -65,7 +65,8 @@ void main() {
 
       // Open Profile & verify pickup-only UI
       await _tap(tester, 'Profile');
-      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Profile & Settings'), findsNothing);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
@@ -79,15 +80,17 @@ void main() {
       await _tap(tester, 'View Cart');
       expect(find.text('Shopping Cart'), findsOneWidget);
       await _tap(tester, 'Proceed to Checkout');
-      expect(find.text('Cafe Bliss Pickup Counter'), findsOneWidget);
+      expect(find.text('Cafe App Pickup Counter'), findsOneWidget);
 
-      // Place pickup order (Cash only)
+      // Place pickup order (Cash only) with confirmation dialog
       expect(find.text('Cash'), findsOneWidget);
       await _tap(tester, 'Place Order • \$4.25');
+      await _tap(tester, 'Confirm');
 
-      // Order Confirmation -> Mark as Received
+      // Order Confirmation -> Mark as Received with confirmation dialog
       expect(find.text('Order #1048'), findsOneWidget);
       await _tap(tester, 'Mark as Received');
+      await _tap(tester, 'Confirm');
       expect(find.text('Order Received & Completed'), findsOneWidget);
 
       // Restart app and confirm cart is empty while login, favorites, and order persist
@@ -105,8 +108,15 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
+      await _tap(tester, 'My Orders');
+      expect(find.text('Recent Orders'), findsOneWidget);
+      expect(find.text('Order #1048 • 1 item'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
       await _tap(tester, 'Profile');
-      expect(find.text('Order #1048 • 1 items'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
+      expect(find.text('Orders'), findsNothing);
 
       // Logout confirmation dialog: cancel keeps user on profile, confirm logs out
       await _tap(tester, 'Log Out');
@@ -115,7 +125,7 @@ void main() {
         findsOneWidget,
       );
       await _tap(tester, 'Cancel');
-      expect(find.text('Profile & Settings'), findsOneWidget);
+      expect(find.text('Profile'), findsOneWidget);
 
       await _tap(tester, 'Log Out');
       await _tap(tester, 'Log Out');
@@ -130,10 +140,7 @@ void main() {
     await _tap(tester, 'Skip');
     await _tap(tester, 'Sign Up');
     await tester.enterText(find.byType(TextFormField).at(0), 'Hem Eamsocheat');
-    await tester.enterText(
-      find.byType(TextFormField).at(1),
-      'hem@cafebliss.app',
-    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'hem@cafeapp.app');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
     await _tap(tester, 'Create Account');
 
@@ -143,6 +150,7 @@ void main() {
     await _tap(tester, 'View Cart');
     await _tap(tester, 'Proceed to Checkout');
     await _tap(tester, 'Place Order • \$4.25');
+    await _tap(tester, 'Confirm');
     expect(find.text('Order #1048'), findsOneWidget);
     await _tap(tester, 'Back to Home Menu');
 
@@ -152,19 +160,21 @@ void main() {
     await _tap(tester, 'View Cart');
     await _tap(tester, 'Proceed to Checkout');
     await _tap(tester, 'Place Order • \$4.75');
+    await _tap(tester, 'Confirm');
     expect(find.text('Order #1049'), findsOneWidget);
     await _tap(tester, 'Back to Home Menu');
     await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
     await tester.pumpAndSettle();
 
-    // Home banner shows "2 Active Orders" and lets user pick either order
+    // Home banner shows "2 Active Orders" and opens My Orders screen
     expect(find.text('2 Active Orders'), findsOneWidget);
     await _tap(tester, '2 Active Orders');
-    expect(find.text('Active Orders (2)'), findsOneWidget);
-    expect(find.text('Order #1048 • 1 items'), findsOneWidget);
-    expect(find.text('Order #1049 • 1 items'), findsOneWidget);
+    expect(find.text('My Orders'), findsOneWidget);
+    expect(find.text('In Process'), findsOneWidget);
+    expect(find.text('Order #1048 • 1 item'), findsOneWidget);
+    expect(find.text('Order #1049 • 1 item'), findsOneWidget);
 
-    await _tap(tester, 'Order #1048 • 1 items');
+    await _tap(tester, 'Order #1048 • 1 item');
     expect(find.text('Order #1048'), findsOneWidget);
   });
 
@@ -195,7 +205,7 @@ void main() {
       );
       await tester.enterText(
         find.byType(TextFormField).at(1),
-        'hem@cafebliss.app',
+        'hem@cafeapp.app',
       );
       await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
       await _tap(tester, 'Create Account');
@@ -238,19 +248,33 @@ void main() {
       expect(find.text('Your cart is empty'), findsOneWidget);
       await _tap(tester, 'Browse Menu');
 
-      // Edit profile name and confirm persistence across restart
+      // Edit profile account details and confirm persistence across restart
       await _tap(tester, 'Profile');
-      await tester.enterText(find.byType(TextField), 'Socheat Hem');
+      await tester.enterText(find.byType(TextField).at(0), 'Socheat Hem');
+      await _tap(tester, 'Male');
+      await tester.enterText(find.byType(TextField).at(1), '012 345 678');
+      await tester.enterText(
+        find.byType(TextField).at(2),
+        'socheat@cafeapp.app',
+      );
       await _tap(tester, 'Save Changes');
+      await _tap(tester, 'Save');
       await _restartApp(tester);
       expect(find.text('Socheat 👋'), findsOneWidget);
+      await _tap(tester, 'Profile');
+      expect(find.text('socheat@cafeapp.app'), findsWidgets);
+      expect(find.text('012 345 678'), findsOneWidget);
     },
   );
 
   testWidgets('order tracking timer progresses Placed -> Preparing -> Ready', (
     tester,
   ) async {
-    final state = CafeAppState(storage: LocalStorage());
+    final state = CafeAppState(
+      storage: LocalStorage(),
+      orderStatusStepDuration: const Duration(seconds: 1),
+    );
+    addTearDown(state.dispose);
     await state.addToCart(
       drink: MockDrinks.items.first,
       size: 'M',
@@ -264,12 +288,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: BrutalistTheme.lightTheme,
-        home: OrderConfirmationScreen(
-          state: state,
-          order: order,
-          statusStepDuration: const Duration(seconds: 1),
-        ),
+        theme: CafeTheme.lightTheme,
+        home: OrderConfirmationScreen(state: state, order: order),
       ),
     );
 
@@ -287,6 +307,7 @@ void main() {
     expect(find.text('100%'), findsOneWidget);
 
     await _tap(tester, 'Mark as Received');
+    await _tap(tester, 'Confirm');
     expect(find.text('ORDER COMPLETED ✓'), findsOneWidget);
   });
 
@@ -297,10 +318,7 @@ void main() {
     await _tap(tester, 'Skip');
     await _tap(tester, 'Sign Up');
     await tester.enterText(find.byType(TextFormField).at(0), 'Hem Eamsocheat');
-    await tester.enterText(
-      find.byType(TextFormField).at(1),
-      'hem@cafebliss.app',
-    );
+    await tester.enterText(find.byType(TextFormField).at(1), 'hem@cafeapp.app');
     await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
     await _tap(tester, 'Create Account');
 

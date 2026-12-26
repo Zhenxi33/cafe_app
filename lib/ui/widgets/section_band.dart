@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
 class SectionBand extends StatelessWidget {
   const SectionBand({super.key, required this.title, this.trailing});
@@ -26,7 +26,7 @@ class SectionBand extends StatelessWidget {
             Text(
               trailing!,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: BrutalistColors.taupe,
+                color: CafeColors.taupe,
                 fontWeight: FontWeight.w500,
               ),
             ),

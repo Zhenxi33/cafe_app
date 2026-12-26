@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_button.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
 import '../widgets/drink_image_frame.dart';
 import 'auth_screen.dart';
 
@@ -107,11 +107,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const Icon(
                     Icons.local_cafe_outlined,
                     size: 22,
-                    color: BrutalistColors.espresso,
+                    color: CafeColors.espresso,
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Cafe Bliss',
+                    'Cafe App',
                     style: Theme.of(context).textTheme.headlineSmall
                         ?.copyWith(fontWeight: FontWeight.w800),
                   ),
@@ -166,9 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: active ? 8 : 7,
                     height: active ? 8 : 7,
                     decoration: BoxDecoration(
-                      color: active
-                          ? BrutalistColors.espresso
-                          : BrutalistColors.hairline,
+                      color: active ? CafeColors.espresso : CafeColors.hairline,
                       shape: BoxShape.circle,
                     ),
                   );
@@ -178,7 +176,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Row(
                 children: [
                   Expanded(
-                    child: BrutalistButton(
+                    child: CafeButton(
                       label: isLastSlide ? 'Get Started' : 'Next',
                       onPressed: _handlePrimaryAction,
                     ),
@@ -187,7 +185,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   TextButton(
                     onPressed: _completeOnboarding,
                     style: TextButton.styleFrom(
-                      foregroundColor: BrutalistColors.taupe,
+                      foregroundColor: CafeColors.taupe,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 14,

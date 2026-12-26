@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../theme/brutalist_theme.dart';
+import '../theme/cafe_theme.dart';
 
 class DrinkImageFrame extends StatelessWidget {
   const DrinkImageFrame({
@@ -8,7 +8,7 @@ class DrinkImageFrame extends StatelessWidget {
     required this.assetPath,
     this.width,
     this.height,
-    this.radius = BrutalistTheme.imageRadius,
+    this.radius = CafeTheme.imageRadius,
   });
 
   final String assetPath;
@@ -23,7 +23,7 @@ class DrinkImageFrame extends StatelessWidget {
       child: Container(
         width: width,
         height: height,
-        color: BrutalistColors.softSurface,
+        color: CafeColors.softSurface,
         child: Image.asset(
           assetPath,
           width: width,
@@ -33,7 +33,7 @@ class DrinkImageFrame extends StatelessWidget {
             child: Icon(
               Icons.local_cafe_outlined,
               size: 28,
-              color: BrutalistColors.taupe,
+              color: CafeColors.taupe,
             ),
           ),
         ),

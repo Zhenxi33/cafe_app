@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../model/cart_item.dart';
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/empty_state_card.dart';
@@ -46,7 +46,7 @@ class CartScreen extends StatelessWidget {
               if (state.isCartEmpty) return const SizedBox.shrink();
               return TextButton(
                 onPressed: () async {
-                  final confirmed = await showBrutalistConfirmDialog(
+                  final confirmed = await showConfirmDialog(
                     context: context,
                     title: 'Clear Cart',
                     message: 'Remove all items from your shopping cart?',
@@ -62,7 +62,7 @@ class CartScreen extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: BrutalistColors.danger,
+                    color: CafeColors.danger,
                   ),
                 ),
               );
@@ -112,11 +112,11 @@ class CartScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
-        color: BrutalistColors.surface,
+        color: CafeColors.surface,
         border: Border(
           top: BorderSide(
-            color: BrutalistColors.hairline,
-            width: BrutalistTheme.borderWidth,
+            color: CafeColors.hairline,
+            width: CafeTheme.borderWidth,
           ),
         ),
       ),
@@ -137,13 +137,13 @@ class CartScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  BrutalistFormatters.price(state.cartSubtotal),
+                  CafeFormatters.price(state.cartSubtotal),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            BrutalistButton(
+            CafeButton(
               label: 'Proceed to Checkout',
               onPressed: () {
                 Navigator.of(context).push(
@@ -171,9 +171,22 @@ class _CartItemCard extends StatelessWidget {
   final CartItem item;
   final Future<void> Function(Future<void> Function() action) onAction;
 
+  Future<void> _confirmRemove(BuildContext context) async {
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'Remove Item',
+      message: 'Remove ${item.drink.name} from your shopping cart?',
+      confirmLabel: 'Remove',
+      isDanger: true,
+    );
+    if (confirmed && context.mounted) {
+      await onAction(() => state.removeCartItem(item.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BrutalistCard(
+    return CafeCard(
       padding: const EdgeInsets.all(12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,14 +212,13 @@ class _CartItemCard extends StatelessWidget {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () =>
-                          onAction(() => state.removeCartItem(item.id)),
+                      onTap: () => _confirmRemove(context),
                       child: const Padding(
                         padding: EdgeInsets.only(left: 8),
                         child: Icon(
                           Icons.close_rounded,
                           size: 18,
-                          color: BrutalistColors.taupe,
+                          color: CafeColors.taupe,
                         ),
                       ),
                     ),
@@ -223,15 +235,20 @@ class _CartItemCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      BrutalistFormatters.price(item.totalPrice),
+                      CafeFormatters.price(item.totalPrice),
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     QuantityStepper(
                       quantity: item.quantity,
                       compact: true,
-                      onDecrement: () =>
-                          onAction(() => state.decrementCartItem(item.id)),
+                      onDecrement: () {
+                        if (item.quantity <= 1) {
+                          _confirmRemove(context);
+                        } else {
+                          onAction(() => state.decrementCartItem(item.id));
+                        }
+                      },
                       onIncrement: () =>
                           onAction(() => state.incrementCartItem(item.id)),
                     ),

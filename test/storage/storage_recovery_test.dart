@@ -59,9 +59,11 @@ void main() {
       expect(await localStorage.load(), isNull);
 
       final state = CafeAppState(storage: localStorage);
-      await state.loginOrSignUp(
+      addTearDown(state.dispose);
+      await state.signUp(
         name: 'Hem Eamsocheat',
-        email: 'hem@cafebliss.app',
+        email: 'hem@cafeapp.app',
+        password: 'secret123',
       );
       await state.toggleFavorite(MockDrinks.items[0].id);
       await state.addToCart(
@@ -88,7 +90,7 @@ void main() {
     final legacyPayload = jsonEncode({
       'hasSeenOnboarding': true,
       'isLoggedIn': true,
-      'profile': {'name': 'Hem', 'email': 'hem@cafebliss.app'},
+      'profile': {'name': 'Hem', 'email': 'hem@cafeapp.app'},
       'favoriteDrinkIds': ['esp_01'],
       'cartItems': <dynamic>[],
       'orderHistory': [
@@ -151,6 +153,7 @@ void main() {
   test('advanceSimulatedOrder never overwrites a completed order', () async {
     final localStorage = LocalStorage();
     final state = CafeAppState(storage: localStorage);
+    addTearDown(state.dispose);
     await state.addToCart(
       drink: MockDrinks.items.first,
       size: 'M',

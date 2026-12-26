@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import '../../data/mock_drinks.dart';
 import '../../model/drink.dart';
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_badge.dart';
+import '../widgets/cafe_card.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/empty_state_card.dart';
 import 'product_detail_screen.dart';
@@ -92,7 +92,7 @@ class FavoritesScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: BrutalistCard(
+                child: CafeCard(
                   padding: const EdgeInsets.all(12),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -126,7 +126,7 @@ class FavoritesScreen extends StatelessWidget {
                                     padding: EdgeInsets.only(left: 8),
                                     child: Icon(
                                       Icons.favorite_rounded,
-                                      color: BrutalistColors.danger,
+                                      color: CafeColors.danger,
                                       size: 20,
                                     ),
                                   ),
@@ -134,15 +134,13 @@ class FavoritesScreen extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 6),
-                            BrutalistBadge.forTag(
-                              drink.badge ?? drink.category,
-                            ),
+                            CafeBadge.forTag(drink.badge ?? drink.category),
                             const SizedBox(height: 10),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  BrutalistFormatters.price(drink.price),
+                                  CafeFormatters.price(drink.price),
                                   style: Theme.of(context).textTheme.titleMedium
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
@@ -152,13 +150,13 @@ class FavoritesScreen extends StatelessWidget {
                                     width: 30,
                                     height: 30,
                                     decoration: const BoxDecoration(
-                                      color: BrutalistColors.caramel,
+                                      color: CafeColors.caramel,
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
                                       Icons.add_rounded,
                                       size: 18,
-                                      color: BrutalistColors.surface,
+                                      color: CafeColors.surface,
                                     ),
                                   ),
                                 ),

@@ -1,24 +1,21 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../../model/order.dart';
 import '../../state/cafe_app_state.dart';
-import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_button.dart';
-import '../widgets/brutalist_card.dart';
+import '../theme/cafe_theme.dart';
+import '../widgets/cafe_button.dart';
+import '../widgets/cafe_card.dart';
+import '../widgets/confirmation_dialog.dart';
 
 class OrderConfirmationScreen extends StatefulWidget {
   const OrderConfirmationScreen({
     super.key,
     required this.state,
     required this.order,
-    this.statusStepDuration = const Duration(seconds: 4),
   });
 
   final CafeAppState state;
   final CafeOrder order;
-  final Duration statusStepDuration;
 
   @override
   State<OrderConfirmationScreen> createState() =>
@@ -26,8 +23,6 @@ class OrderConfirmationScreen extends StatefulWidget {
 }
 
 class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
-  Timer? _statusTimer;
-  bool _isTickInFlight = false;
   bool _isMarkingReceived = false;
 
   CafeOrder get _currentOrder =>
@@ -36,59 +31,20 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   @override
   void initState() {
     super.initState();
-    _startSimulatedProgress();
-  }
-
-  @override
-  void dispose() {
-    _statusTimer?.cancel();
-    super.dispose();
-  }
-
-  void _startSimulatedProgress() {
-    final current = _currentOrder;
-    if (current.status == OrderStatus.ready ||
-        current.status == OrderStatus.completed) {
-      return;
-    }
-
-    _statusTimer?.cancel();
-    _statusTimer = Timer.periodic(widget.statusStepDuration, (_) {
-      _handleSimulatedTick();
-    });
-  }
-
-  Future<void> _handleSimulatedTick() async {
-    if (!mounted || _isTickInFlight || _isMarkingReceived) return;
-
-    final current = _currentOrder;
-    if (current.status == OrderStatus.ready ||
-        current.status == OrderStatus.completed) {
-      _statusTimer?.cancel();
-      return;
-    }
-
-    _isTickInFlight = true;
-    try {
-      final updated = await widget.state.advanceSimulatedOrder(current.id);
-      if (!mounted) return;
-      if (updated == null ||
-          updated.status == OrderStatus.ready ||
-          updated.status == OrderStatus.completed) {
-        _statusTimer?.cancel();
-      }
-    } catch (_) {
-      // Simulated background tick failed to persist; keep timer stopped so it
-      // does not loop on repeated storage errors while preserving current state.
-      _statusTimer?.cancel();
-    } finally {
-      _isTickInFlight = false;
-    }
+    widget.state.ensureOrderProgressRunning(widget.order.id);
   }
 
   Future<void> _markAsReceived() async {
     if (_isMarkingReceived) return;
-    _statusTimer?.cancel();
+    final confirmed = await showConfirmDialog(
+      context: context,
+      title: 'Mark as Received',
+      message:
+          'Have you received Order ${widget.order.id} at the pickup counter?',
+      confirmLabel: 'Confirm',
+    );
+    if (!confirmed || !mounted || _isMarkingReceived) return;
+
     setState(() => _isMarkingReceived = true);
 
     try {
@@ -108,7 +64,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
             content: Text('Could not update order status. Please try again.'),
           ),
         );
-      _startSimulatedProgress();
+      widget.state.ensureOrderProgressRunning(widget.order.id);
     } finally {
       if (mounted) {
         setState(() => _isMarkingReceived = false);
@@ -154,6 +110,20 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
     }
   }
 
+  String _subtitleStatus(CafeOrder order) {
+    final stepSeconds = widget.state.orderStatusStepDuration.inSeconds;
+    switch (order.status) {
+      case OrderStatus.placed:
+        return 'Preparing automatically (~${stepSeconds * 2}s demo) • Pickup Counter';
+      case OrderStatus.preparing:
+        return 'Brewing automatically (~${stepSeconds}s left) • Pickup Counter';
+      case OrderStatus.ready:
+        return 'Ready now at Cafe App Counter • ${order.paymentMethod}';
+      case OrderStatus.completed:
+        return 'Picked up at Cafe App Counter • ${order.paymentMethod}';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -164,9 +134,9 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
         final activeStepIndex = _activeStepIndex(order.status);
         final progressValue = _progressValue(order.status);
         final progressPercent = '${(progressValue * 100).round()}%';
-        final placedTime = BrutalistFormatters.orderTime(order.createdAt);
-        final estimateTime = BrutalistFormatters.orderTime(
-          order.createdAt.add(const Duration(minutes: 10)),
+        final placedTime = CafeFormatters.orderTime(order.createdAt);
+        final readyTime = CafeFormatters.orderTime(
+          order.createdAt.add(widget.state.orderStatusStepDuration * 2),
         );
 
         return Scaffold(
@@ -190,7 +160,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BrutalistCard(
+                CafeCard(
                   padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,9 +175,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        isCompleted
-                            ? 'Picked up at Cafe Bliss Counter • ${order.paymentMethod}'
-                            : 'Simulated tracker • Pickup Counter',
+                        _subtitleStatus(order),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const Divider(height: 24),
@@ -224,13 +192,13 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                         active: activeStepIndex == 1,
                         progressBar: ClipRRect(
                           borderRadius: BorderRadius.circular(
-                            BrutalistTheme.pillRadius,
+                            CafeTheme.pillRadius,
                           ),
                           child: LinearProgressIndicator(
                             value: progressValue,
                             minHeight: 6,
-                            color: BrutalistColors.caramel,
-                            backgroundColor: BrutalistColors.softSurface,
+                            color: CafeColors.caramel,
+                            backgroundColor: CafeColors.softSurface,
                           ),
                         ),
                       ),
@@ -238,7 +206,9 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                         title: 'Ready for Pickup',
                         subtitle: isCompleted
                             ? 'Received & enjoyed'
-                            : 'Estimate $estimateTime',
+                            : (order.status == OrderStatus.ready
+                                  ? 'Ready at pickup counter'
+                                  : 'Estimate $readyTime'),
                         completed: isCompleted,
                         active: activeStepIndex == 2,
                         isLast: true,
@@ -247,7 +217,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                BrutalistCard(
+                CafeCard(
                   padding: const EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -280,7 +250,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                               ),
                               const SizedBox(width: 8),
                               Text(
-                                '(${BrutalistFormatters.price(item.totalPrice)})',
+                                '(${CafeFormatters.price(item.totalPrice)})',
                                 style: Theme.of(context).textTheme.bodyMedium,
                               ),
                             ],
@@ -296,7 +266,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                           Text(
-                            BrutalistFormatters.price(order.total),
+                            CafeFormatters.price(order.total),
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                         ],
@@ -306,7 +276,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                 ),
                 const SizedBox(height: 22),
                 if (!isCompleted) ...[
-                  BrutalistButton(
+                  CafeButton(
                     label: _isMarkingReceived
                         ? 'Updating...'
                         : 'Mark as Received',
@@ -321,15 +291,15 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                         ?.copyWith(fontSize: 12),
                   ),
                 ] else
-                  const BrutalistButton(
+                  const CafeButton(
                     label: 'Order Received & Completed',
                     icon: Icons.verified_outlined,
                     onPressed: null,
                   ),
                 const SizedBox(height: 12),
-                BrutalistButton(
+                CafeButton(
                   label: 'Back to Home Menu',
-                  variant: BrutalistButtonVariant.outlined,
+                  variant: CafeButtonVariant.outlined,
                   onPressed: () {
                     Navigator.of(context).popUntil((route) => route.isFirst);
                   },
@@ -370,13 +340,13 @@ class _TimelineStep extends StatelessWidget {
         width: 20,
         height: 20,
         decoration: const BoxDecoration(
-          color: BrutalistColors.caramel,
+          color: CafeColors.caramel,
           shape: BoxShape.circle,
         ),
         child: const Icon(
           Icons.check_rounded,
           size: 13,
-          color: BrutalistColors.surface,
+          color: CafeColors.surface,
         ),
       );
     } else if (active) {
@@ -385,15 +355,15 @@ class _TimelineStep extends StatelessWidget {
         height: 20,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: BrutalistColors.softSurface,
+          color: CafeColors.softSurface,
           shape: BoxShape.circle,
-          border: Border.all(color: BrutalistColors.caramel, width: 1.5),
+          border: Border.all(color: CafeColors.caramel, width: 1.5),
         ),
         child: Container(
           width: 8,
           height: 8,
           decoration: const BoxDecoration(
-            color: BrutalistColors.caramel,
+            color: CafeColors.caramel,
             shape: BoxShape.circle,
           ),
         ),
@@ -403,9 +373,9 @@ class _TimelineStep extends StatelessWidget {
         width: 20,
         height: 20,
         decoration: BoxDecoration(
-          color: BrutalistColors.surface,
+          color: CafeColors.surface,
           shape: BoxShape.circle,
-          border: Border.all(color: BrutalistColors.hairline, width: 1.5),
+          border: Border.all(color: CafeColors.hairline, width: 1.5),
         ),
       );
     }
@@ -421,8 +391,8 @@ class _TimelineStep extends StatelessWidget {
                 width: 1.5,
                 height: progressBar != null ? 44 : 32,
                 color: completed || active
-                    ? BrutalistColors.caramel
-                    : BrutalistColors.hairline,
+                    ? CafeColors.caramel
+                    : CafeColors.hairline,
               ),
           ],
         ),
@@ -451,7 +421,7 @@ class _TimelineStep extends StatelessWidget {
                       Text(
                         trailing!,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: BrutalistColors.caramel,
+                          color: CafeColors.caramel,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
