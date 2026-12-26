@@ -21,8 +21,11 @@ class _AuthScreenState extends State<AuthScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  static final RegExp _emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
   bool _isSignUp = false;
   bool _obscurePassword = true;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -41,22 +44,39 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    setState(() => _isSubmitting = true);
 
     final email = _emailController.text.trim();
     final rawName = _nameController.text.trim();
-    final derivedName = rawName.isNotEmpty
+    final saved = widget.state.profile;
+    final derivedName = _isSignUp
         ? rawName
-        : (email.contains('@') ? email.split('@').first : 'Coffee Lover');
+        : (saved.email == email && saved.name.trim().isNotEmpty
+              ? saved.name.trim()
+              : email.split('@').first);
 
-    await widget.state.loginOrSignUp(name: derivedName, email: email);
-
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => HomeMenuScreen(state: widget.state),
-      ),
-    );
+    try {
+      await widget.state.loginOrSignUp(name: derivedName, email: email);
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => HomeMenuScreen(state: widget.state),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save your profile. Please try again.'),
+          ),
+        );
+    }
   }
 
   @override
@@ -174,7 +194,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         validator: (value) {
                           final text = value?.trim() ?? '';
-                          if (text.isEmpty || !text.contains('@')) {
+                          if (!_emailPattern.hasMatch(text)) {
                             return 'Enter a valid email address';
                           }
                           return null;
@@ -221,7 +241,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 22),
                       BrutalistButton(
                         label: _isSignUp ? 'Create Account' : 'Login',
-                        onPressed: _submit,
+                        onPressed: _isSubmitting ? null : _submit,
                       ),
                     ],
                   ),
@@ -230,10 +250,10 @@ class _AuthScreenState extends State<AuthScreen> {
               const SizedBox(height: 16),
               Center(
                 child: Text(
-                  'Offline mode — your profile is saved locally on this device.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 12,
-                  ),
+                  'Local demo profile — stored only on this device (no remote authentication).',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontSize: 12),
                 ),
               ),
             ],
@@ -271,9 +291,7 @@ class _ModePill extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
-            color: selected
-                ? BrutalistColors.surface
-                : BrutalistColors.taupe,
+            color: selected ? BrutalistColors.surface : BrutalistColors.taupe,
           ),
         ),
       ),

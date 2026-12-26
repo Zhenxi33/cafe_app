@@ -17,18 +17,42 @@ class FavoritesScreen extends StatelessWidget {
 
   Future<void> _quickAddToCart(BuildContext context, Drink drink) async {
     final isBakery = drink.category == 'BAKERY';
-    await state.addToCart(
-      drink: drink,
-      size: isBakery ? 'STD' : 'M',
-      sugarLevel: isBakery ? 'Standard' : '50%',
-      iceLevel: isBakery ? 'N/A' : 'Normal',
-    );
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('${drink.name} added to cart')),
+    try {
+      await state.addToCart(
+        drink: drink,
+        size: isBakery ? 'STD' : 'M',
+        sugarLevel: isBakery ? 'Standard' : '50%',
+        iceLevel: isBakery ? 'N/A' : 'Normal',
       );
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('${drink.name} added to cart')));
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not add item to cart. Please try again.'),
+          ),
+        );
+    }
+  }
+
+  Future<void> _toggleFavorite(BuildContext context, String drinkId) async {
+    try {
+      await state.toggleFavorite(drinkId);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update favorites. Please try again.'),
+          ),
+        );
+    }
   }
 
   @override
@@ -47,8 +71,7 @@ class FavoritesScreen extends StatelessWidget {
             return EmptyStateCard(
               icon: Icons.favorite_border_rounded,
               title: 'No favorites yet',
-              message:
-                  'Tap the heart icon on any drink or pastry to save it here for quick reordering.',
+              message: 'Tap the heart icon on any drink or pastry to save it here for quick reordering.',
               actionLabel: 'Explore Menu',
               onAction: () => Navigator.of(context).pop(),
             );
@@ -91,13 +114,14 @@ class FavoritesScreen extends StatelessWidget {
                                 Expanded(
                                   child: Text(
                                     drink.name,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.titleMedium,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium,
                                   ),
                                 ),
                                 GestureDetector(
-                                  onTap: () => state.toggleFavorite(drink.id),
+                                  onTap: () =>
+                                      _toggleFavorite(context, drink.id),
                                   child: const Padding(
                                     padding: EdgeInsets.only(left: 8),
                                     child: Icon(

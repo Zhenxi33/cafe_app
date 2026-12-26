@@ -14,10 +14,8 @@ import '../storage/write_queue.dart';
 /// Delegates domain logic to [CartService] and [OrderService], and persists
 /// snapshots atomically through [LocalStorage] and [WriteQueue].
 class CafeAppState extends ChangeNotifier {
-  CafeAppState({
-    CafeDataSnapshot? initialData,
-    this.storage,
-  }) : _data = initialData ?? const CafeDataSnapshot();
+  CafeAppState({CafeDataSnapshot? initialData, this.storage})
+    : _data = initialData ?? CafeDataSnapshot();
 
   final LocalStorage? storage;
   final WriteQueue _writes = WriteQueue();
@@ -31,9 +29,8 @@ class CafeAppState extends ChangeNotifier {
   UserProfile get profile => _data.profile;
   Set<String> get favoriteDrinkIds =>
       Set<String>.unmodifiable(_data.favoriteDrinkIds);
-  List<CartItem> get cartItems => List<CartItem>.unmodifiable(_data.cartItems);
-  List<CafeOrder> get orderHistory =>
-      List<CafeOrder>.unmodifiable(_data.orderHistory);
+  List<CartItem> get cartItems => _data.cartItems;
+  List<CafeOrder> get orderHistory => _data.orderHistory;
   List<CafeOrder> get activeOrders => List<CafeOrder>.unmodifiable(
     _data.orderHistory.where((order) => order.status != OrderStatus.completed),
   );
@@ -46,6 +43,13 @@ class CafeAppState extends ChangeNotifier {
 
   bool isFavorite(String drinkId) => _data.favoriteDrinkIds.contains(drinkId);
 
+  CafeOrder? findOrderById(String orderId) {
+    for (final order in _data.orderHistory) {
+      if (order.id == orderId) return order;
+    }
+    return null;
+  }
+
   Future<void> loadFromStorage() async {
     final localStorage = storage;
     if (localStorage == null) return;
@@ -57,67 +61,46 @@ class CafeAppState extends ChangeNotifier {
   }
 
   Future<void> completeOnboarding() {
-    return _commit(
-      (current) => CafeDataSnapshot(
-        hasSeenOnboarding: true,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: current.cartItems,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      ),
-    );
+    return _commit((current) => current.copyWith(hasSeenOnboarding: true));
   }
 
-  Future<void> loginOrSignUp({
-    required String name,
-    required String email,
-  }) {
+  Future<void> loginOrSignUp({required String name, required String email}) {
+    final trimmedName = name.trim();
+    final trimmedEmail = email.trim();
+    if (trimmedName.isEmpty) {
+      return Future<void>.error(ArgumentError('Name cannot be empty.'));
+    }
+    if (trimmedEmail.isEmpty) {
+      return Future<void>.error(ArgumentError('Email cannot be empty.'));
+    }
+
     return _commit((current) {
       final updatedProfile = current.profile.copyWith(
-        name: name.trim(),
-        email: email.trim(),
+        name: trimmedName,
+        email: trimmedEmail,
       );
-      return CafeDataSnapshot(
+      return current.copyWith(
         hasSeenOnboarding: true,
         isLoggedIn: true,
         profile: updatedProfile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: current.cartItems,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
       );
     });
   }
 
   Future<void> updateProfile({required String name}) {
-    return _commit((current) {
-      final updatedProfile = current.profile.copyWith(name: name.trim());
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: updatedProfile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: current.cartItems,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
-    });
+    final trimmedName = name.trim();
+    if (trimmedName.isEmpty) {
+      return Future<void>.error(ArgumentError('Name cannot be empty.'));
+    }
+    return _commit(
+      (current) => current.copyWith(
+        profile: current.profile.copyWith(name: trimmedName),
+      ),
+    );
   }
 
   Future<void> logout() {
-    return _commit(
-      (current) => CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: false,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: current.cartItems,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      ),
-    );
+    return _commit((current) => current.copyWith(isLoggedIn: false));
   }
 
   Future<bool> toggleFavorite(String drinkId) async {
@@ -131,15 +114,7 @@ class CafeAppState extends ChangeNotifier {
         updated.add(drinkId);
         isNowFavorite = true;
       }
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: updated,
-        cartItems: current.cartItems,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
+      return current.copyWith(favoriteDrinkIds: updated);
     });
     return isNowFavorite;
   }
@@ -162,71 +137,37 @@ class CafeAppState extends ChangeNotifier {
         addOns: addOns,
         quantity: quantity,
       );
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: updatedCart,
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
+      return current.copyWith(cartItems: updatedCart);
     });
   }
 
   Future<void> incrementCartItem(String itemId) {
-    return _commit((current) {
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
+    return _commit(
+      (current) => current.copyWith(
         cartItems: cartService.incrementQuantity(current.cartItems, itemId),
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
-    });
+      ),
+    );
   }
 
   Future<void> decrementCartItem(String itemId) {
-    return _commit((current) {
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
+    return _commit(
+      (current) => current.copyWith(
         cartItems: cartService.decrementQuantity(current.cartItems, itemId),
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
-    });
+      ),
+    );
   }
 
   Future<void> removeCartItem(String itemId) {
-    return _commit((current) {
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
+    return _commit(
+      (current) => current.copyWith(
         cartItems: cartService.removeItem(current.cartItems, itemId),
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      );
-    });
+      ),
+    );
   }
 
   Future<void> clearCart() {
     return _commit(
-      (current) => CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: const <CartItem>[],
-        orderHistory: current.orderHistory,
-        lastOrderNumber: current.lastOrderNumber,
-      ),
+      (current) => current.copyWith(cartItems: const <CartItem>[]),
     );
   }
 
@@ -241,12 +182,7 @@ class CafeAppState extends ChangeNotifier {
       );
 
       final updatedHistory = [placedOrder, ...current.orderHistory];
-
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
+      return current.copyWith(
         cartItems: const <CartItem>[],
         orderHistory: updatedHistory,
         lastOrderNumber: nextNumber,
@@ -255,56 +191,101 @@ class CafeAppState extends ChangeNotifier {
     return placedOrder;
   }
 
+  /// Advances a simulated active order one step (`placed -> preparing -> ready`)
+  /// inside the serialized write queue.
+  ///
+  /// Safely returns the current order without writing if the order is already
+  /// `ready` or `completed`, guaranteeing an in-flight timer tick can never
+  /// overwrite a completed order.
+  Future<CafeOrder?> advanceSimulatedOrder(String orderId) async {
+    CafeOrder? result;
+    await _commit((current) {
+      final index = current.orderHistory.indexWhere((o) => o.id == orderId);
+      if (index < 0) return current;
+
+      final existing = current.orderHistory[index];
+      final next = orderService.nextSimulatedStatus(existing.status);
+      if (next == null) {
+        result = existing;
+        return current;
+      }
+
+      final updated = orderService.updateStatus(existing, next);
+      result = updated;
+      final history = List<CafeOrder>.from(current.orderHistory);
+      history[index] = updated;
+      return current.copyWith(orderHistory: history);
+    }, skipPersistIfUnchanged: true);
+    return result;
+  }
+
+  /// Transitions the order identified by [orderId] to [newStatus] after
+  /// validating the rule against the latest persisted status.
   Future<CafeOrder> updateOrderStatus(
-    CafeOrder order,
+    String orderId,
     OrderStatus newStatus,
   ) async {
-    final updated = orderService.updateStatus(order, newStatus);
-    await _replaceOrder(updated);
-    return updated;
-  }
-
-  Future<CafeOrder> markOrderAsReceived(CafeOrder order) async {
-    final completed = orderService.markAsReceived(order);
-    await _replaceOrder(completed);
-    return completed;
-  }
-
-  Future<void> _replaceOrder(CafeOrder updatedOrder) {
-    return _commit((current) {
-      final history = List<CafeOrder>.from(current.orderHistory);
-      final index = history.indexWhere((o) => o.id == updatedOrder.id);
-      if (index >= 0) {
-        history[index] = updatedOrder;
-      } else {
-        history.insert(0, updatedOrder);
+    late CafeOrder updatedOrder;
+    await _commit((current) {
+      final index = current.orderHistory.indexWhere((o) => o.id == orderId);
+      if (index < 0) {
+        throw StateError('Order $orderId not found.');
       }
-      return CafeDataSnapshot(
-        hasSeenOnboarding: current.hasSeenOnboarding,
-        isLoggedIn: current.isLoggedIn,
-        profile: current.profile,
-        favoriteDrinkIds: current.favoriteDrinkIds,
-        cartItems: current.cartItems,
-        orderHistory: history,
-        lastOrderNumber: current.lastOrderNumber,
-      );
+
+      final existing = current.orderHistory[index];
+      updatedOrder = orderService.updateStatus(existing, newStatus);
+      final history = List<CafeOrder>.from(current.orderHistory);
+      history[index] = updatedOrder;
+      return current.copyWith(orderHistory: history);
     });
+    return updatedOrder;
+  }
+
+  /// Marks [orderId] as received (`OrderStatus.completed`). Idempotent if
+  /// already completed.
+  Future<CafeOrder> markOrderAsReceived(String orderId) async {
+    late CafeOrder completedOrder;
+    await _commit((current) {
+      final index = current.orderHistory.indexWhere((o) => o.id == orderId);
+      if (index < 0) {
+        throw StateError('Order $orderId not found.');
+      }
+
+      final existing = current.orderHistory[index];
+      if (existing.status == OrderStatus.completed) {
+        completedOrder = existing;
+        return current;
+      }
+
+      completedOrder = orderService.markAsReceived(existing);
+      final history = List<CafeOrder>.from(current.orderHistory);
+      history[index] = completedOrder;
+      return current.copyWith(orderHistory: history);
+    }, skipPersistIfUnchanged: true);
+    return completedOrder;
   }
 
   /// Validates [transform] on the current snapshot, persists via [LocalStorage]
   /// first, and only commits to in-memory state after storage succeeds.
   Future<void> _commit(
-    CafeDataSnapshot Function(CafeDataSnapshot current) transform,
-  ) {
+    CafeDataSnapshot Function(CafeDataSnapshot current) transform, {
+    bool skipPersistIfUnchanged = false,
+  }) {
     final localStorage = storage;
     if (localStorage == null) {
-      _data = transform(_data);
-      notifyListeners();
+      final candidate = transform(_data);
+      if (!identical(candidate, _data)) {
+        _data = candidate;
+        notifyListeners();
+      }
       return Future<void>.value();
     }
 
     return _writes.enqueue(() async {
       final candidate = transform(_data);
+      if (skipPersistIfUnchanged && identical(candidate, _data)) {
+        return;
+      }
       await localStorage.save(candidate);
       _data = candidate;
       notifyListeners();

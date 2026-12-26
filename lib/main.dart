@@ -48,10 +48,7 @@ class _CafeAppState extends State<CafeApp> {
       title: 'Cafe Bliss',
       debugShowCheckedModeBanner: false,
       theme: BrutalistTheme.lightTheme,
-      home: SplashScreen(
-        state: _state,
-        splashDelay: widget.splashDelay,
-      ),
+      home: SplashScreen(state: _state, splashDelay: widget.splashDelay),
     );
   }
 }

@@ -22,12 +22,28 @@ void main() {
     );
   });
 
-  test('createOrder builds a pickup order with matching total and rejects empty cart', () {
+  test('createOrder builds a pickup order with matching total and rejects invalid inputs', () {
     expect(
       () => orderService.createOrder(
         orderNumber: 1048,
         items: const <CartItem>[],
-        paymentMethod: 'ABA Pay',
+        paymentMethod: 'Cash',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => orderService.createOrder(
+        orderNumber: 0,
+        items: sampleItems,
+        paymentMethod: 'Cash',
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => orderService.createOrder(
+        orderNumber: 1048,
+        items: sampleItems,
+        paymentMethod: '   ',
       ),
       throwsArgumentError,
     );
@@ -35,12 +51,12 @@ void main() {
     final order = orderService.createOrder(
       orderNumber: 1048,
       items: sampleItems,
-      paymentMethod: 'ABA Pay',
+      paymentMethod: 'Cash',
     );
 
     expect(order.id, '#1048');
-    expect(order.total, closeTo(order.subtotal, 0.001));
-    expect(order.paymentMethod, 'ABA Pay');
+    expect(order.total, cartService.subtotal(sampleItems));
+    expect(order.paymentMethod, 'Cash');
   });
 
   test('status progresses Placed -> Preparing -> Ready -> Completed', () {
@@ -63,5 +79,41 @@ void main() {
 
     final completed = orderService.markAsReceived(ready);
     expect(completed.status, OrderStatus.completed);
+
+    // markAsReceived is idempotent for already completed orders
+    expect(orderService.markAsReceived(completed), completed);
+  });
+
+  test('rejects invalid and backward order status transitions', () {
+    final placed = orderService.createOrder(
+      orderNumber: 1050,
+      items: sampleItems,
+      paymentMethod: 'Cash',
+    );
+    final preparing = orderService.updateStatus(placed, OrderStatus.preparing);
+    final ready = orderService.updateStatus(preparing, OrderStatus.ready);
+    final completed = orderService.markAsReceived(ready);
+
+    // Cannot skip placed -> ready
+    expect(
+      () => orderService.updateStatus(placed, OrderStatus.ready),
+      throwsStateError,
+    );
+    // Cannot move backward preparing -> placed or ready -> preparing
+    expect(
+      () => orderService.updateStatus(preparing, OrderStatus.placed),
+      throwsStateError,
+    );
+    expect(
+      () => orderService.updateStatus(ready, OrderStatus.preparing),
+      throwsStateError,
+    );
+    // Cannot transition out of completed to any status
+    for (final status in OrderStatus.values) {
+      expect(
+        () => orderService.updateStatus(completed, status),
+        throwsStateError,
+      );
+    }
   });
 }

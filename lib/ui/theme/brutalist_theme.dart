@@ -10,8 +10,12 @@ class BrutalistColors {
   static const Color espresso = Color(0xFF2C1E16); // Deep espresso brown
   static const Color caramel = Color(0xFFC47D3E); // Muted caramel accent
   static const Color taupe = Color(0xFF7A6F66); // Warm taupe secondary text
-  static const Color hairline = Color(0xFFE8E0D5); // Subtle 1px warm beige border
-  static const Color danger = Color(0xFFC04A3A); // Warm editorial terracotta red
+  static const Color hairline = Color(
+    0xFFE8E0D5,
+  ); // Subtle 1px warm beige border
+  static const Color danger = Color(
+    0xFFC04A3A,
+  ); // Warm editorial terracotta red
 
   static const Color textPrimary = espresso;
   static const Color textSecondary = taupe;

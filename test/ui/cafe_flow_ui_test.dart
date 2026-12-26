@@ -1,4 +1,9 @@
+import 'package:cafe_app/data/mock_drinks.dart';
 import 'package:cafe_app/main.dart';
+import 'package:cafe_app/state/cafe_app_state.dart';
+import 'package:cafe_app/storage/local_storage.dart';
+import 'package:cafe_app/ui/screens/order_confirmation_screen.dart';
+import 'package:cafe_app/ui/theme/brutalist_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -11,8 +16,11 @@ Future<void> _tap(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _startApp(WidgetTester tester) async {
-  await tester.binding.setSurfaceSize(const Size(390, 844));
+Future<void> _startApp(
+  WidgetTester tester, {
+  Size surfaceSize = const Size(390, 844),
+}) async {
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     const CafeApp(splashDelay: Duration(milliseconds: 20)),
@@ -158,5 +166,146 @@ void main() {
 
     await _tap(tester, 'Order #1048 • 1 items');
     expect(find.text('Order #1048'), findsOneWidget);
+  });
+
+  testWidgets(
+    'auth validation, search/category filters, customization, cart clear, and profile edit work',
+    (tester) async {
+      await _startApp(tester);
+      await _tap(tester, 'Skip');
+      await _tap(tester, 'Sign Up');
+
+      // Submit invalid form
+      await tester.enterText(find.byType(TextFormField).at(0), 'A');
+      await tester.enterText(find.byType(TextFormField).at(1), 'invalid@');
+      await tester.enterText(find.byType(TextFormField).at(2), '123');
+      await _tap(tester, 'Create Account');
+
+      expect(find.text('Please enter your name'), findsOneWidget);
+      expect(find.text('Enter a valid email address'), findsOneWidget);
+      expect(
+        find.text('Password must be at least 6 characters'),
+        findsOneWidget,
+      );
+
+      // Submit valid credentials
+      await tester.enterText(
+        find.byType(TextFormField).at(0),
+        'Hem Eamsocheat',
+      );
+      await tester.enterText(
+        find.byType(TextFormField).at(1),
+        'hem@cafebliss.app',
+      );
+      await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+      await _tap(tester, 'Create Account');
+
+      // Scroll category strip into view on 390px width and filter by Matcha
+      await tester.drag(find.byType(ListView).first, const Offset(-200, 0));
+      await tester.pumpAndSettle();
+      await _tap(tester, 'Matcha');
+      expect(find.text('Ceremonial Uji Matcha'), findsOneWidget);
+      expect(find.text('Double Shot Flat White'), findsNothing);
+
+      // Search inside Matcha
+      await tester.enterText(find.byType(TextField), 'Strawberry');
+      await tester.pumpAndSettle();
+      expect(find.text('Strawberry Matcha Cloud'), findsOneWidget);
+      expect(find.text('Ceremonial Uji Matcha'), findsNothing);
+
+      // Open drink, customize Size L (+$1.00) + Oat Milk (+$0.50) + Qty 2
+      await _tap(tester, 'Strawberry Matcha Cloud');
+      await _tap(tester, 'L (+\$1.00)');
+      await _tap(tester, '25%');
+      await _tap(tester, 'Less Ice');
+      await _tap(tester, 'Oat Milk');
+      await tester.ensureVisible(find.byIcon(Icons.add_rounded));
+      await tester.tap(find.byIcon(Icons.add_rounded));
+      await tester.pumpAndSettle();
+
+      // ($5.10 + $1.00 + $0.50) * 2 = $13.20
+      await _tap(tester, 'Add to Cart • \$13.20');
+      await _tap(tester, 'View Cart');
+      expect(find.text('\$13.20'), findsWidgets);
+
+      // Clear cart with confirmation dialog
+      await _tap(tester, 'Clear');
+      expect(
+        find.text('Remove all items from your shopping cart?'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'Clear');
+      expect(find.text('Your cart is empty'), findsOneWidget);
+      await _tap(tester, 'Browse Menu');
+
+      // Edit profile name and confirm persistence across restart
+      await _tap(tester, 'Profile');
+      await tester.enterText(find.byType(TextField), 'Socheat Hem');
+      await _tap(tester, 'Save Changes');
+      await _restartApp(tester);
+      expect(find.text('Socheat 👋'), findsOneWidget);
+    },
+  );
+
+  testWidgets('order tracking timer progresses Placed -> Preparing -> Ready', (
+    tester,
+  ) async {
+    final state = CafeAppState(storage: LocalStorage());
+    await state.addToCart(
+      drink: MockDrinks.items.first,
+      size: 'M',
+      sugarLevel: '50%',
+      iceLevel: 'Normal',
+    );
+    final order = await state.placeOrder(paymentMethod: 'Cash');
+
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: BrutalistTheme.lightTheme,
+        home: OrderConfirmationScreen(
+          state: state,
+          order: order,
+          statusStepDuration: const Duration(seconds: 1),
+        ),
+      ),
+    );
+
+    expect(find.text('ORDER RECEIVED ☕'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('PREPARING YOUR ORDER ☕'), findsOneWidget);
+    expect(find.text('70%'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('READY FOR PICKUP ☕'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+
+    await _tap(tester, 'Mark as Received');
+    expect(find.text('ORDER COMPLETED ✓'), findsOneWidget);
+  });
+
+  testWidgets('wide web desktop layout renders Home Menu without overflow', (
+    tester,
+  ) async {
+    await _startApp(tester, surfaceSize: const Size(1280, 800));
+    await _tap(tester, 'Skip');
+    await _tap(tester, 'Sign Up');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Hem Eamsocheat');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'hem@cafebliss.app',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await _tap(tester, 'Create Account');
+
+    expect(find.text('Hem 👋'), findsOneWidget);
+    expect(find.text('Featured Items'), findsOneWidget);
+    expect(find.text('Double Shot Flat White'), findsOneWidget);
   });
 }

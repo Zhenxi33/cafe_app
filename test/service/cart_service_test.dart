@@ -20,6 +20,7 @@ void main() {
       size: 'M',
       sugarLevel: '50%',
       iceLevel: 'Normal',
+      addOns: const ['Oat Milk', 'Extra Espresso Shot'],
     );
     items = service.addItem(
       items,
@@ -27,6 +28,7 @@ void main() {
       size: 'M',
       sugarLevel: '50%',
       iceLevel: 'Normal',
+      addOns: const ['Extra Espresso Shot', 'Oat Milk'],
       quantity: 2,
     );
 
@@ -35,7 +37,29 @@ void main() {
     expect(service.itemCount(items), 3);
   });
 
-  test('increment, decrement to removal, and subtotal work accurately', () {
+  test('different sizes or customizations create separate cart lines', () {
+    final drink = MockDrinks.items.first;
+    var items = service.addItem(
+      const <CartItem>[],
+      drink: drink,
+      size: 'S',
+      sugarLevel: '50%',
+      iceLevel: 'Normal',
+    );
+    items = service.addItem(
+      items,
+      drink: drink,
+      size: 'L',
+      sugarLevel: '50%',
+      iceLevel: 'Normal',
+    );
+
+    expect(items, hasLength(2));
+    expect(service.itemCount(items), 2);
+    expect(service.subtotal(items), 8.50);
+  });
+
+  test('increment, decrement to removal, removeItem, and subtotal work', () {
     final drink = MockDrinks.items.first; // $3.75
     var items = service.addItem(
       const <CartItem>[],
@@ -48,12 +72,53 @@ void main() {
     final id = items.first.id;
     items = service.incrementQuantity(items, id);
     expect(items.first.quantity, 2);
-    expect(service.subtotal(items), closeTo(7.50, 0.001));
+    expect(service.subtotal(items), 7.50);
 
     items = service.decrementQuantity(items, id);
     expect(items.first.quantity, 1);
 
     items = service.decrementQuantity(items, id);
     expect(items, isEmpty);
+
+    // Removing or updating a nonexistent id returns safely without crashing
+    expect(service.removeItem(items, 'missing'), isEmpty);
+    expect(service.incrementQuantity(items, 'missing'), isEmpty);
+  });
+
+  test('rejects zero, negative, or above-limit quantities', () {
+    final drink = MockDrinks.items.first;
+    expect(
+      () => service.addItem(
+        const <CartItem>[],
+        drink: drink,
+        size: 'M',
+        sugarLevel: '50%',
+        iceLevel: 'Normal',
+        quantity: 0,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => service.addItem(
+        const <CartItem>[],
+        drink: drink,
+        size: 'M',
+        sugarLevel: '50%',
+        iceLevel: 'Normal',
+        quantity: -2,
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => service.addItem(
+        const <CartItem>[],
+        drink: drink,
+        size: 'M',
+        sugarLevel: '50%',
+        iceLevel: 'Normal',
+        quantity: CartService.maxItemQuantity + 1,
+      ),
+      throwsArgumentError,
+    );
   });
 }

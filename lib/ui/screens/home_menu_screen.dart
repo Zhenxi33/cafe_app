@@ -144,55 +144,70 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                   style: Theme.of(sheetContext).textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 14),
-                ...orders.map(
-                  (order) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.of(sheetContext).pop();
-                        _openLastOrder(order);
-                      },
-                      child: BrutalistCard(
-                        padding: const EdgeInsets.all(14),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Order ${order.id} • ${order.totalItems} items',
-                                    style: Theme.of(
-                                      sheetContext,
-                                    ).textTheme.titleMedium,
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: orders
+                          .map(
+                            (order) => Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.of(sheetContext).pop();
+                                  _openLastOrder(order);
+                                },
+                                child: BrutalistCard(
+                                  padding: const EdgeInsets.all(14),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Order ${order.id} • ${order.totalItems} items',
+                                              style: Theme.of(sheetContext)
+                                                  .textTheme
+                                                  .titleMedium,
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              order.status.displayStep,
+                                              style: Theme.of(sheetContext)
+                                                  .textTheme
+                                                  .bodyMedium
+                                                  ?.copyWith(fontSize: 12),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          BrutalistBadge.forTag(
+                                            order.status.label,
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            BrutalistFormatters.price(
+                                              order.total,
+                                            ),
+                                            style: Theme.of(sheetContext)
+                                                .textTheme
+                                                .labelLarge,
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    order.status.displayStep,
-                                    style: Theme.of(sheetContext)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(fontSize: 12),
-                                  ),
-                                ],
+                                ),
                               ),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                BrutalistBadge.forTag(order.status.label),
-                                const SizedBox(height: 4),
-                                Text(
-                                  BrutalistFormatters.price(order.total),
-                                  style: Theme.of(
-                                    sheetContext,
-                                  ).textTheme.labelLarge,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                          )
+                          .toList(),
                     ),
                   ),
                 ),
@@ -215,35 +230,59 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
   void _openLastOrder(CafeOrder order) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => OrderConfirmationScreen(
-          state: widget.state,
-          order: order,
-        ),
+        builder: (_) =>
+            OrderConfirmationScreen(state: widget.state, order: order),
       ),
     );
   }
 
   Future<void> _quickAdd(Drink drink) async {
     final isBakery = drink.category == 'BAKERY';
-    await widget.state.addToCart(
-      drink: drink,
-      size: isBakery ? 'STD' : 'M',
-      sugarLevel: isBakery ? 'Standard' : '50%',
-      iceLevel: isBakery ? 'N/A' : 'Normal',
-    );
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${drink.name} added to cart'),
-          action: SnackBarAction(
-            label: 'View Cart',
-            textColor: BrutalistColors.caramel,
-            onPressed: _openCart,
-          ),
-        ),
+    try {
+      await widget.state.addToCart(
+        drink: drink,
+        size: isBakery ? 'STD' : 'M',
+        sugarLevel: isBakery ? 'Standard' : '50%',
+        iceLevel: isBakery ? 'N/A' : 'Normal',
       );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('${drink.name} added to cart'),
+            action: SnackBarAction(
+              label: 'View Cart',
+              textColor: BrutalistColors.caramel,
+              onPressed: _openCart,
+            ),
+          ),
+        );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update cart. Please try again.'),
+          ),
+        );
+    }
+  }
+
+  Future<void> _toggleFavorite(String drinkId) async {
+    try {
+      await widget.state.toggleFavorite(drinkId);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update favorites. Please try again.'),
+          ),
+        );
+    }
   }
 
   @override
@@ -329,25 +368,34 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                 else
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                    sliver: SliverGrid.builder(
-                      itemCount: drinks.length,
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                            childAspectRatio: 0.64,
-                          ),
-                      itemBuilder: (context, index) {
-                        final drink = drinks[index];
-                        final isFav = widget.state.isFavorite(drink.id);
-                        return _DrinkGridCard(
-                          drink: drink,
-                          isFavorite: isFav,
-                          onTap: () => _openProductDetail(drink),
-                          onToggleFavorite: () =>
-                              widget.state.toggleFavorite(drink.id),
-                          onQuickAdd: () => _quickAdd(drink),
+                    sliver: SliverLayoutBuilder(
+                      builder: (context, constraints) {
+                        final width = constraints.crossAxisExtent;
+                        final columns = width >= 900
+                            ? 4
+                            : (width >= 600 ? 3 : 2);
+                        final aspectRatio = width >= 600 ? 0.72 : 0.64;
+
+                        return SliverGrid.builder(
+                          itemCount: drinks.length,
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: aspectRatio,
+                              ),
+                          itemBuilder: (context, index) {
+                            final drink = drinks[index];
+                            final isFav = widget.state.isFavorite(drink.id);
+                            return _DrinkGridCard(
+                              drink: drink,
+                              isFavorite: isFav,
+                              onTap: () => _openProductDetail(drink),
+                              onToggleFavorite: () => _toggleFavorite(drink.id),
+                              onQuickAdd: () => _quickAdd(drink),
+                            );
+                          },
                         );
                       },
                     ),
@@ -364,9 +412,7 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
   Widget _buildHeader(BuildContext context) {
     final profile = widget.state.profile;
     final count = widget.state.cartItemCount;
-    final displayName = profile.name.trim().isEmpty
-        ? 'Friend'
-        : profile.name.trim().split(RegExp(r'\s+')).first;
+    final displayName = profile.displayFirstName;
 
     return Row(
       children: [
@@ -394,9 +440,8 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
             children: [
               Text(
                 'Good morning,',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontSize: 12,
-                ),
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontSize: 12),
               ),
               Text(
                 '$displayName 👋',
@@ -525,9 +570,8 @@ class _HomeMenuScreenState extends State<HomeMenuScreen> {
                     hasMultiple
                         ? 'Latest: ${latest.id} • Tap to choose order'
                         : 'Tap to track pickup status',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 12,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontSize: 12),
                   ),
                 ],
               ),
@@ -698,26 +742,22 @@ class _DrinkGridCard extends StatelessWidget {
               drink.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontSize: 14,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontSize: 14),
             ),
             const SizedBox(height: 2),
             Text(
               drink.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 11.5,
-                height: 1.3,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontSize: 11.5, height: 1.3),
             ),
             const SizedBox(height: 6),
             Text(
               BrutalistFormatters.price(drink.price),
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Row(

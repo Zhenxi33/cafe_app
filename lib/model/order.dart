@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'cart_item.dart';
 
 enum OrderStatus {
@@ -24,9 +26,9 @@ enum OrderStatus {
       case OrderStatus.placed:
         return 'Order Placed';
       case OrderStatus.preparing:
-        return 'Brewing & Crafting';
+        return 'Brewing & Preparing';
       case OrderStatus.ready:
-        return 'Ready at Counter';
+        return 'Ready for Pickup';
       case OrderStatus.completed:
         return 'Received & Completed';
     }
@@ -38,19 +40,21 @@ enum OrderStatus {
         return status;
       }
     }
-    return OrderStatus.placed;
+    throw FormatException('Unknown order status: $value');
   }
 }
 
 class CafeOrder {
-  const CafeOrder({
+  CafeOrder({
     required this.id,
-    required this.items,
+    required List<CartItem> items,
     required this.subtotal,
     required this.paymentMethod,
     required this.status,
     required this.createdAt,
-  });
+  }) : assert(items.isNotEmpty, 'CafeOrder must contain at least one item'),
+       assert(subtotal >= 0, 'CafeOrder subtotal cannot be negative'),
+       items = List<CartItem>.unmodifiable(items);
 
   final String id;
   final List<CartItem> items;
@@ -59,9 +63,14 @@ class CafeOrder {
   final OrderStatus status;
   final DateTime createdAt;
 
-  double get total => subtotal;
+  double get total => CartItem.roundCurrency(subtotal);
 
   int get totalItems => items.fold(0, (sum, item) => sum + item.quantity);
+
+  int? get numericId {
+    if (!id.startsWith('#')) return null;
+    return int.tryParse(id.substring(1));
+  }
 
   CafeOrder copyWith({
     String? id,
@@ -84,20 +93,75 @@ class CafeOrder {
   Map<String, dynamic> toJson() => {
     'id': id,
     'items': items.map((e) => e.toJson()).toList(),
-    'subtotal': subtotal,
+    'subtotal': total,
     'paymentMethod': paymentMethod,
     'status': status.name,
     'createdAt': createdAt.toIso8601String(),
   };
 
-  factory CafeOrder.fromJson(Map<String, dynamic> json) => CafeOrder(
-    id: json['id'] as String,
-    items: (json['items'] as List<dynamic>)
-        .map((e) => CartItem.fromJson(e as Map<String, dynamic>))
-        .toList(),
-    subtotal: (json['subtotal'] as num).toDouble(),
-    paymentMethod: json['paymentMethod'] as String,
-    status: OrderStatus.fromName(json['status'] as String),
-    createdAt: DateTime.parse(json['createdAt'] as String),
+  factory CafeOrder.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final rawItems = json['items'];
+    final rawSubtotal = json['subtotal'];
+    final paymentMethod = json['paymentMethod'];
+    final rawStatus = json['status'];
+    final rawCreatedAt = json['createdAt'];
+
+    if (id is! String || id.trim().isEmpty) {
+      throw const FormatException('Invalid or missing order id.');
+    }
+    if (rawItems is! List<dynamic> || rawItems.isEmpty) {
+      throw const FormatException('Order items must be a non-empty list.');
+    }
+    final parsedItems = <CartItem>[];
+    for (final entry in rawItems) {
+      if (entry is! Map<String, dynamic>) {
+        throw const FormatException('Invalid order item entry.');
+      }
+      parsedItems.add(CartItem.fromJson(entry));
+    }
+
+    if (rawSubtotal is! num || rawSubtotal < 0 || !rawSubtotal.isFinite) {
+      throw const FormatException('Invalid order subtotal.');
+    }
+    if (paymentMethod is! String || paymentMethod.trim().isEmpty) {
+      throw const FormatException('Invalid order payment method.');
+    }
+    if (rawStatus is! String) {
+      throw const FormatException('Invalid order status.');
+    }
+    if (rawCreatedAt is! String) {
+      throw const FormatException('Invalid order timestamp.');
+    }
+
+    return CafeOrder(
+      id: id,
+      items: parsedItems,
+      subtotal: CartItem.roundCurrency(rawSubtotal.toDouble()),
+      paymentMethod: paymentMethod,
+      status: OrderStatus.fromName(rawStatus),
+      createdAt: DateTime.parse(rawCreatedAt),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CafeOrder &&
+          id == other.id &&
+          listEquals(items, other.items) &&
+          subtotal == other.subtotal &&
+          paymentMethod == other.paymentMethod &&
+          status == other.status &&
+          createdAt == other.createdAt;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    Object.hashAll(items),
+    subtotal,
+    paymentMethod,
+    status,
+    createdAt,
   );
 }

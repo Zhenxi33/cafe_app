@@ -3,11 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme/brutalist_theme.dart';
 
 class SectionBand extends StatelessWidget {
-  const SectionBand({
-    super.key,
-    required this.title,
-    this.trailing,
-  });
+  const SectionBand({super.key, required this.title, this.trailing});
 
   final String title;
   final String? trailing;

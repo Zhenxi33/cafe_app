@@ -71,9 +71,8 @@ class _SplashScreenState extends State<SplashScreen> {
       destination = HomeMenuScreen(state: widget.state);
     }
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => destination),
-    );
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute<void>(builder: (_) => destination));
   }
 
   @override
@@ -106,10 +105,8 @@ class _SplashScreenState extends State<SplashScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Cafe Bliss',
-                  style: Theme.of(context).textTheme.displaySmall?.copyWith(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.displaySmall
+                      ?.copyWith(fontSize: 32, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -127,10 +124,7 @@ class _SplashScreenState extends State<SplashScreen> {
                           style: Theme.of(context).textTheme.bodyLarge,
                         ),
                         const SizedBox(height: 16),
-                        BrutalistButton(
-                          label: 'Retry',
-                          onPressed: _initialize,
-                        ),
+                        BrutalistButton(label: 'Retry', onPressed: _initialize),
                       ],
                     ),
                   )

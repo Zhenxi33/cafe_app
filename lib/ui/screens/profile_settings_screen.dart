@@ -21,6 +21,8 @@ class ProfileSettingsScreen extends StatefulWidget {
 
 class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   final TextEditingController _nameController = TextEditingController();
+  bool _isSaving = false;
+  bool _isLoggingOut = false;
 
   @override
   void initState() {
@@ -35,23 +37,41 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   }
 
   Future<void> _saveProfile() async {
+    if (_isSaving) return;
     final name = _nameController.text.trim();
 
-    if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Name cannot be empty')),
-      );
+    if (name.length < 2) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Name must be at least 2 characters')),
+        );
       return;
     }
 
-    await widget.state.updateProfile(name: name);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Profile saved')),
-    );
+    setState(() => _isSaving = true);
+    try {
+      await widget.state.updateProfile(name: name);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Profile saved')));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save profile. Please try again.'),
+          ),
+        );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
   }
 
   Future<void> _logout() async {
+    if (_isLoggingOut) return;
     final confirmed = await showBrutalistConfirmDialog(
       context: context,
       title: 'Log Out',
@@ -59,14 +79,27 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       confirmLabel: 'Log Out',
       isDanger: true,
     );
-    if (!confirmed) return;
+    if (!confirmed || !mounted) return;
 
-    await widget.state.logout();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute<void>(builder: (_) => AuthScreen(state: widget.state)),
-      (_) => false,
-    );
+    setState(() => _isLoggingOut = true);
+    try {
+      await widget.state.logout();
+      if (!mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(
+          builder: (_) => AuthScreen(state: widget.state),
+        ),
+        (_) => false,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isLoggingOut = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Could not log out. Please try again.')),
+        );
+    }
   }
 
   @override
@@ -149,7 +182,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       const SizedBox(height: 16),
                       BrutalistButton(
                         label: 'Save Changes',
-                        onPressed: _saveProfile,
+                        onPressed: _isSaving ? null : _saveProfile,
                       ),
                     ],
                   ),
@@ -168,7 +201,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   )
                 else
                   Column(
-                    children: orderHistory.take(5).map((order) {
+                    children: orderHistory.map((order) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: GestureDetector(
@@ -193,9 +226,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                     children: [
                                       Text(
                                         'Order ${order.id} • ${order.totalItems} items',
-                                        style: Theme.of(
-                                          context,
-                                        ).textTheme.titleMedium,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
@@ -217,9 +250,9 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                     const SizedBox(height: 4),
                                     Text(
                                       BrutalistFormatters.price(order.total),
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.labelLarge,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge,
                                     ),
                                   ],
                                 ),
@@ -234,7 +267,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                 BrutalistButton(
                   label: 'Log Out',
                   variant: BrutalistButtonVariant.danger,
-                  onPressed: _logout,
+                  onPressed: _isLoggingOut ? null : _logout,
                 ),
               ],
             ),

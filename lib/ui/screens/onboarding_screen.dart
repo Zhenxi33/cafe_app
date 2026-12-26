@@ -30,24 +30,22 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
+  bool _isCompleting = false;
 
   static const List<_OnboardingSlide> _slides = [
     _OnboardingSlide(
       title: 'Craft Your\nPerfect Brew.',
-      subtitle:
-          'Customize your favorite espresso, cold brew, or pastry and pick up freshly prepared.',
+      subtitle: 'Customize your favorite espresso, cold brew, or pastry and pick up freshly prepared.',
       assetPath: 'assets/images/iced_cold_brew.jpg',
     ),
     _OnboardingSlide(
       title: 'Tailored to\nEvery Sip.',
-      subtitle:
-          'Choose your cup size, sweetness, ice level, and house add-ons in just a few taps.',
+      subtitle: 'Choose your cup size, sweetness, ice level, and house add-ons in just a few taps.',
       assetPath: 'assets/images/iced_matcha_latte.jpg',
     ),
     _OnboardingSlide(
       title: 'Skip the Line,\nPick Up Fresh.',
-      subtitle:
-          'Order ahead for counter pickup and follow live preparation status from Placed to Ready.',
+      subtitle: 'Order ahead for counter pickup and follow live preparation status from Placed to Ready.',
       assetPath: 'assets/images/almond_croissant.jpg',
     ),
   ];
@@ -59,11 +57,27 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Future<void> _completeOnboarding() async {
-    await widget.state.completeOnboarding();
-    if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => AuthScreen(state: widget.state)),
-    );
+    if (_isCompleting) return;
+    setState(() => _isCompleting = true);
+    try {
+      await widget.state.completeOnboarding();
+      if (!mounted) return;
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => AuthScreen(state: widget.state),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isCompleting = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not save onboarding state. Please try again.'),
+          ),
+        );
+    }
   }
 
   void _handlePrimaryAction() {
@@ -98,9 +112,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(width: 8),
                   Text(
                     'Cafe Bliss',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ],
               ),

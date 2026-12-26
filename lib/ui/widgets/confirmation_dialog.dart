@@ -30,10 +30,7 @@ Future<bool> showBrutalistConfirmDialog({
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: Theme.of(dialogContext).textTheme.titleLarge,
-              ),
+              Text(title, style: Theme.of(dialogContext).textTheme.titleLarge),
               const SizedBox(height: 8),
               Text(
                 message,

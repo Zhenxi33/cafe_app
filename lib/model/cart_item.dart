@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import 'drink.dart';
 
 class DrinkAddOn {
@@ -22,15 +24,16 @@ class DrinkAddOn {
 }
 
 class CartItem {
-  const CartItem({
+  CartItem({
     required this.id,
     required this.drink,
     required this.size,
     required this.sugarLevel,
     required this.iceLevel,
-    this.addOns = const [],
+    List<String> addOns = const [],
     this.quantity = 1,
-  });
+  }) : assert(quantity > 0, 'CartItem quantity must be positive'),
+       addOns = List<String>.unmodifiable(addOns.toSet().toList()..sort());
 
   final String id;
   final Drink drink;
@@ -39,6 +42,8 @@ class CartItem {
   final String iceLevel;
   final List<String> addOns;
   final int quantity;
+
+  static double roundCurrency(double value) => (value * 100).round() / 100;
 
   static double sizeExtra(String size) {
     switch (size) {
@@ -59,16 +64,18 @@ class CartItem {
     required String iceLevel,
     required List<String> addOns,
   }) {
-    final sortedAddOns = [...addOns]..sort();
-    return '$drinkId|$size|$sugarLevel|$iceLevel|${sortedAddOns.join(",")}';
+    final normalizedAddOns = addOns.toSet().toList()..sort();
+    return '$drinkId|$size|$sugarLevel|$iceLevel|${normalizedAddOns.join(",")}';
   }
 
-  double get addOnsTotal =>
-      addOns.fold(0.0, (sum, name) => sum + DrinkAddOn.priceFor(name));
+  double get addOnsTotal => roundCurrency(
+    addOns.fold(0.0, (sum, name) => sum + DrinkAddOn.priceFor(name)),
+  );
 
-  double get unitPrice => drink.price + sizeExtra(size) + addOnsTotal;
+  double get unitPrice =>
+      roundCurrency(drink.price + sizeExtra(size) + addOnsTotal);
 
-  double get totalPrice => unitPrice * quantity;
+  double get totalPrice => roundCurrency(unitPrice * quantity);
 
   String get customizationSummary {
     final parts = <String>[
@@ -110,15 +117,80 @@ class CartItem {
     'quantity': quantity,
   };
 
-  factory CartItem.fromJson(Map<String, dynamic> json) => CartItem(
-    id: json['id'] as String,
-    drink: Drink.fromJson(json['drink'] as Map<String, dynamic>),
-    size: json['size'] as String,
-    sugarLevel: json['sugarLevel'] as String,
-    iceLevel: json['iceLevel'] as String,
-    addOns: (json['addOns'] as List<dynamic>? ?? const [])
-        .map((e) => e as String)
-        .toList(),
-    quantity: json['quantity'] as int? ?? 1,
+  factory CartItem.fromJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    final drinkJson = json['drink'];
+    final size = json['size'];
+    final sugarLevel = json['sugarLevel'];
+    final iceLevel = json['iceLevel'];
+    final rawAddOns = json['addOns'];
+    final rawQuantity = json['quantity'];
+
+    if (id is! String || id.trim().isEmpty) {
+      throw const FormatException('Invalid cart item id.');
+    }
+    if (drinkJson is! Map<String, dynamic>) {
+      throw const FormatException('Invalid cart item drink payload.');
+    }
+    if (size is! String || size.trim().isEmpty) {
+      throw const FormatException('Invalid cart item size.');
+    }
+    if (sugarLevel is! String) {
+      throw const FormatException('Invalid cart item sugarLevel.');
+    }
+    if (iceLevel is! String) {
+      throw const FormatException('Invalid cart item iceLevel.');
+    }
+
+    final parsedAddOns = <String>[];
+    if (rawAddOns != null) {
+      if (rawAddOns is! List<dynamic>) {
+        throw const FormatException('Invalid cart item addOns.');
+      }
+      for (final entry in rawAddOns) {
+        if (entry is! String) {
+          throw const FormatException('Invalid add-on entry.');
+        }
+        parsedAddOns.add(entry);
+      }
+    }
+
+    final quantity = rawQuantity ?? 1;
+    if (quantity is! int || quantity <= 0) {
+      throw const FormatException('Cart item quantity must be a positive int.');
+    }
+
+    return CartItem(
+      id: id,
+      drink: Drink.fromJson(drinkJson),
+      size: size,
+      sugarLevel: sugarLevel,
+      iceLevel: iceLevel,
+      addOns: parsedAddOns,
+      quantity: quantity,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CartItem &&
+          id == other.id &&
+          drink == other.drink &&
+          size == other.size &&
+          sugarLevel == other.sugarLevel &&
+          iceLevel == other.iceLevel &&
+          listEquals(addOns, other.addOns) &&
+          quantity == other.quantity;
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    drink,
+    size,
+    sugarLevel,
+    iceLevel,
+    Object.hashAll(addOns),
+    quantity,
   );
 }

@@ -16,6 +16,24 @@ class CartScreen extends StatelessWidget {
 
   final CafeAppState state;
 
+  Future<void> _runCartAction(
+    BuildContext context,
+    Future<void> Function() action,
+  ) async {
+    try {
+      await action();
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(
+            content: Text('Could not update your cart. Please try again.'),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -35,8 +53,8 @@ class CartScreen extends StatelessWidget {
                     confirmLabel: 'Clear',
                     isDanger: true,
                   );
-                  if (confirmed) {
-                    await state.clearCart();
+                  if (confirmed && context.mounted) {
+                    await _runCartAction(context, state.clearCart);
                   }
                 },
                 child: const Text(
@@ -59,10 +77,10 @@ class CartScreen extends StatelessWidget {
             return EmptyStateCard(
               icon: Icons.shopping_bag_outlined,
               title: 'Your cart is empty',
-              message:
-                  'Explore our espresso, cold brew, matcha, and bakery items to start an order.',
+              message: 'Explore our espresso, cold brew, matcha, and bakery items to start an order.',
               actionLabel: 'Browse Menu',
-              onAction: () => Navigator.of(context).pop(),
+              onAction: () =>
+                  Navigator.of(context).popUntil((route) => route.isFirst),
             );
           }
 
@@ -77,6 +95,7 @@ class CartScreen extends StatelessWidget {
                     return _CartItemCard(
                       state: state,
                       item: state.cartItems[index],
+                      onAction: (action) => _runCartAction(context, action),
                     );
                   },
                 ),
@@ -112,9 +131,8 @@ class CartScreen extends StatelessWidget {
                   child: Text(
                     'Subtotal (${state.cartItemCount} items)',
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 14,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(fontSize: 14),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -143,10 +161,15 @@ class CartScreen extends StatelessWidget {
 }
 
 class _CartItemCard extends StatelessWidget {
-  const _CartItemCard({required this.state, required this.item});
+  const _CartItemCard({
+    required this.state,
+    required this.item,
+    required this.onAction,
+  });
 
   final CafeAppState state;
   final CartItem item;
+  final Future<void> Function(Future<void> Function() action) onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +199,8 @@ class _CartItemCard extends StatelessWidget {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => state.removeCartItem(item.id),
+                      onTap: () =>
+                          onAction(() => state.removeCartItem(item.id)),
                       child: const Padding(
                         padding: EdgeInsets.only(left: 8),
                         child: Icon(
@@ -191,9 +215,8 @@ class _CartItemCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   item.customizationSummary,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 12,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(fontSize: 12),
                 ),
                 const SizedBox(height: 10),
                 Row(
@@ -201,15 +224,16 @@ class _CartItemCard extends StatelessWidget {
                   children: [
                     Text(
                       BrutalistFormatters.price(item.totalPrice),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     QuantityStepper(
                       quantity: item.quantity,
                       compact: true,
-                      onDecrement: () => state.decrementCartItem(item.id),
-                      onIncrement: () => state.incrementCartItem(item.id),
+                      onDecrement: () =>
+                          onAction(() => state.decrementCartItem(item.id)),
+                      onIncrement: () =>
+                          onAction(() => state.incrementCartItem(item.id)),
                     ),
                   ],
                 ),
