@@ -42,7 +42,7 @@ lib/
 | 4 | **Home Menu Screen** | Greeting header, `[ CART: N ]`, search, featured strip, category filters, menu grid |
 | 5 | **Product Detail Screen** | Edge-to-edge photo, favorite toggle, size/sugar/ice/add-ons, quantity stepper |
 | 6 | **Shopping Cart Screen** | Persisted cart rows, quantity steppers, item removal, clear confirmation, subtotal |
-| 7 | **Checkout Summary Screen** | Store pickup info, payment method selector (`ABA Pay` / `Cash` / `Card`), order summary |
+| 7 | **Checkout Summary Screen** | Store pickup info, Cash payment at counter, order summary |
 | 8 | **Order Confirmation Screen** | Order `#`, live `Timer` status timeline, itemized receipt, `[ MARK AS RECEIVED ]` |
 | 9 | **Favorites Screen** | Bookmarked drinks persisted locally, unfavorite, quick `[ + ADD ]` |
 | 10 | **Profile & Settings Screen** | Editable display name, recent orders history, confirmed `[ LOG OUT ]` |

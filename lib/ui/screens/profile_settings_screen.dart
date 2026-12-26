@@ -4,6 +4,7 @@ import '../../state/cafe_app_state.dart';
 import '../theme/brutalist_theme.dart';
 import '../widgets/brutalist_badge.dart';
 import '../widgets/brutalist_button.dart';
+import '../widgets/brutalist_card.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/section_band.dart';
 import 'auth_screen.dart';
@@ -38,7 +39,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('NAME CANNOT BE EMPTY')),
+        const SnackBar(content: Text('Name cannot be empty')),
       );
       return;
     }
@@ -46,16 +47,16 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     await widget.state.updateProfile(name: name);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('PROFILE SAVED')),
+      const SnackBar(content: Text('Profile saved')),
     );
   }
 
   Future<void> _logout() async {
     final confirmed = await showBrutalistConfirmDialog(
       context: context,
-      title: 'LOG OUT',
+      title: 'Log Out',
       message: 'Are you sure you want to log out of this account?',
-      confirmLabel: '[ LOG OUT ]',
+      confirmLabel: 'Log Out',
       isDanger: true,
     );
     if (!confirmed) return;
@@ -77,37 +78,30 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         final orderHistory = widget.state.orderHistory;
 
         return Scaffold(
-          appBar: AppBar(title: const Text('PROFILE & SETTINGS')),
+          appBar: AppBar(title: const Text('Profile & Settings')),
           body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: double.infinity,
+                BrutalistCard(
                   padding: const EdgeInsets.all(16),
-                  decoration: const BoxDecoration(
-                    color: BrutalistColors.concrete,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: BrutalistColors.black,
-                        width: BrutalistTheme.borderWidth,
-                      ),
-                    ),
-                  ),
                   child: Row(
                     children: [
                       Container(
-                        width: 52,
-                        height: 52,
-                        color: BrutalistColors.black,
+                        width: 54,
+                        height: 54,
+                        decoration: const BoxDecoration(
+                          color: BrutalistColors.softSurface,
+                          shape: BoxShape.circle,
+                        ),
                         alignment: Alignment.center,
                         child: Text(
                           profile.firstName.substring(0, 1),
                           style: const TextStyle(
-                            fontFamily: BrutalistTheme.monoFont,
-                            color: BrutalistColors.background,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
+                            color: BrutalistColors.espresso,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
@@ -117,16 +111,15 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              (profile.name.isEmpty
-                                      ? 'CAFE BLISS MEMBER'
-                                      : profile.name)
-                                  .toUpperCase(),
+                              profile.name.isEmpty
+                                  ? 'Cafe Bliss Member'
+                                  : profile.name,
                               style: Theme.of(context).textTheme.headlineSmall,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               profile.email.isEmpty
-                                  ? 'NO EMAIL SAVED'
+                                  ? 'No email saved'
                                   : profile.email,
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
@@ -136,118 +129,112 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                     ],
                   ),
                 ),
-                const SectionBand(
-                  title: 'ACCOUNT DETAILS',
-                  topBorder: false,
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
+                const SizedBox(height: 20),
+                const SectionBand(title: 'Account Details'),
+                BrutalistCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'DISPLAY NAME',
+                        'Display Name',
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const SizedBox(height: 6),
                       TextField(
                         controller: _nameController,
                         decoration: const InputDecoration(
-                          hintText: 'Enter your name...',
+                          hintText: 'e.g. Hem Eamsocheat',
                         ),
                       ),
                       const SizedBox(height: 16),
                       BrutalistButton(
-                        label: '[ SAVE CHANGES ]',
+                        label: 'Save Changes',
                         onPressed: _saveProfile,
                       ),
                     ],
                   ),
                 ),
-                SectionBand(title: 'RECENT ORDERS (${orderHistory.length})'),
+                const SizedBox(height: 20),
+                SectionBand(
+                  title: 'Recent Orders',
+                  trailing: '${orderHistory.length}',
+                ),
                 if (orderHistory.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
+                  BrutalistCard(
                     child: Text(
-                      'No orders placed yet. Your receipts will appear here.',
+                      'No orders placed yet. Your pickup receipts will appear here.',
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
                   )
                 else
                   Column(
                     children: orderHistory.take(5).map((order) {
-                      return InkWell(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => OrderConfirmationScreen(
-                                state: widget.state,
-                                order: order,
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => OrderConfirmationScreen(
+                                  state: widget.state,
+                                  order: order,
+                                ),
                               ),
-                            ),
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(14),
-                          decoration: const BoxDecoration(
-                            border: Border(
-                              bottom: BorderSide(
-                                color: BrutalistColors.black,
-                                width: BrutalistTheme.borderWidth,
-                              ),
-                            ),
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                            );
+                          },
+                          child: BrutalistCard(
+                            padding: const EdgeInsets.all(14),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Order ${order.id} • ${order.totalItems} items',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        BrutalistFormatters.orderDate(
+                                          order.createdAt,
+                                        ),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyMedium
+                                            ?.copyWith(fontSize: 12),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
+                                    BrutalistBadge.forTag(order.status.label),
+                                    const SizedBox(height: 4),
                                     Text(
-                                      'ORDER ${order.id} • ${order.totalItems} ITEMS',
+                                      BrutalistFormatters.price(order.total),
                                       style: Theme.of(
                                         context,
-                                      ).textTheme.titleMedium,
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      BrutalistFormatters.orderDate(
-                                        order.createdAt,
-                                      ),
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyMedium
-                                          ?.copyWith(fontSize: 11.5),
+                                      ).textTheme.labelLarge,
                                     ),
                                   ],
                                 ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  BrutalistBadge.forTag(order.status.label),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    BrutalistFormatters.price(order.total),
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.labelLarge,
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );
                     }).toList(),
                   ),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: BrutalistButton(
-                    label: '[ LOG OUT ]',
-                    variant: BrutalistButtonVariant.danger,
-                    onPressed: _logout,
-                  ),
+                const SizedBox(height: 20),
+                BrutalistButton(
+                  label: 'Log Out',
+                  variant: BrutalistButtonVariant.danger,
+                  onPressed: _logout,
                 ),
               ],
             ),

@@ -9,19 +9,19 @@ void main() {
         InMemorySharedPreferencesAsync.empty();
   });
 
-  testWidgets('CafeApp displays CAFE BLISS splash and routes to Onboarding', (
+  testWidgets('CafeApp displays Cafe Bliss splash and routes to Onboarding', (
     tester,
   ) async {
     await tester.pumpWidget(
       const CafeApp(splashDelay: Duration(milliseconds: 50)),
     );
 
-    expect(find.text('CAFE BLISS'), findsOneWidget);
+    expect(find.text('Cafe Bliss'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 100));
     await tester.pumpAndSettle();
 
-    expect(find.text('[ SKIP ONBOARDING ]'), findsOneWidget);
-    expect(find.text('CRAFT YOUR PERFECT BREW'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+    expect(find.text('Craft Your\nPerfect Brew.'), findsOneWidget);
   });
 }

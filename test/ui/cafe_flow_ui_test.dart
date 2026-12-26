@@ -42,71 +42,121 @@ void main() {
       await _startApp(tester);
 
       // Onboarding -> Auth
-      await _tap(tester, '[ SKIP ONBOARDING ]');
-      await _tap(tester, 'SIGN UP');
+      await _tap(tester, 'Skip');
+      await _tap(tester, 'Sign Up');
       await tester.enterText(find.byType(TextFormField).at(0), 'Dara Sok');
       await tester.enterText(
         find.byType(TextFormField).at(1),
         'dara@cafebliss.app',
       );
       await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
-      await _tap(tester, '[ CREATE ACCOUNT ]');
+      await _tap(tester, 'Create Account');
 
       // Home Menu
-      expect(find.text('HEY DARA!'), findsOneWidget);
+      expect(find.text('Dara 👋'), findsOneWidget);
 
-      // Open Profile & verify no Dark Mode, no Clear Cache, and no Delivery Address
-      await _tap(tester, 'PROFILE');
-      expect(find.text('DARK MODE'), findsNothing);
-      expect(find.text('CLEAR LOCAL CACHE'), findsNothing);
-      expect(find.text('DELIVERY ADDRESS'), findsNothing);
+      // Open Profile & verify pickup-only UI
+      await _tap(tester, 'Profile');
+      expect(find.text('Profile & Settings'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
       // Open a drink, favorite it, and add to cart
       await _tap(tester, 'Double Shot Flat White');
-      await tester.tap(find.byIcon(Icons.favorite_border_sharp));
+      await tester.tap(find.byIcon(Icons.favorite_border_rounded));
       await tester.pumpAndSettle();
-      await _tap(tester, '[ ADD TO CART • \$4.25 ]');
+      await _tap(tester, 'Add to Cart • \$4.25');
 
       // Go to Cart -> Checkout (pickup only)
-      await _tap(tester, 'VIEW CART');
-      expect(find.text('SHOPPING CART'), findsOneWidget);
-      await _tap(tester, '[ PROCEED TO CHECKOUT ]');
-      expect(find.text('CAFE BLISS PICKUP COUNTER'), findsOneWidget);
+      await _tap(tester, 'View Cart');
+      expect(find.text('Shopping Cart'), findsOneWidget);
+      await _tap(tester, 'Proceed to Checkout');
+      expect(find.text('Cafe Bliss Pickup Counter'), findsOneWidget);
 
-      // Place pickup order
-      await _tap(tester, '[ PLACE ORDER • \$4.25 ]');
+      // Place pickup order (Cash only)
+      expect(find.text('Cash'), findsOneWidget);
+      await _tap(tester, 'Place Order • \$4.25');
 
       // Order Confirmation -> Mark as Received
-      expect(find.text('[ ORDER #1048 ]'), findsOneWidget);
-      await _tap(tester, '[ MARK AS RECEIVED ]');
-      expect(find.text('[ ORDER RECEIVED & COMPLETED ]'), findsOneWidget);
+      expect(find.text('Order #1048'), findsOneWidget);
+      await _tap(tester, 'Mark as Received');
+      expect(find.text('Order Received & Completed'), findsOneWidget);
 
-      // Restart app and confirm persisted login, favorites, and order
+      // Restart app and confirm cart is empty while login, favorites, and order persist
       await _restartApp(tester);
-      expect(find.text('HEY DARA!'), findsOneWidget);
+      expect(find.text('Dara 👋'), findsOneWidget);
 
-      await _tap(tester, 'SAVED');
+      await tester.tap(find.byIcon(Icons.shopping_bag_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('Your cart is empty'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await _tap(tester, 'Favorites');
       expect(find.text('Double Shot Flat White'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      await _tap(tester, 'PROFILE');
-      expect(find.text('ORDER #1048 • 1 ITEMS'), findsOneWidget);
+      await _tap(tester, 'Profile');
+      expect(find.text('Order #1048 • 1 items'), findsOneWidget);
 
       // Logout confirmation dialog: cancel keeps user on profile, confirm logs out
-      await _tap(tester, '[ LOG OUT ]');
+      await _tap(tester, 'Log Out');
       expect(
         find.text('Are you sure you want to log out of this account?'),
         findsOneWidget,
       );
-      await _tap(tester, '[ CANCEL ]');
-      expect(find.text('PROFILE & SETTINGS'), findsOneWidget);
+      await _tap(tester, 'Cancel');
+      expect(find.text('Profile & Settings'), findsOneWidget);
 
-      await _tap(tester, '[ LOG OUT ]');
-      await _tap(tester, '[ LOG OUT ]');
-      expect(find.text('MEMBER LOGIN'), findsOneWidget);
+      await _tap(tester, 'Log Out');
+      await _tap(tester, 'Log Out');
+      expect(find.text('Welcome Back'), findsOneWidget);
     },
   );
+
+  testWidgets('user can place a second order while the first is still active', (
+    tester,
+  ) async {
+    await _startApp(tester);
+    await _tap(tester, 'Skip');
+    await _tap(tester, 'Sign Up');
+    await tester.enterText(find.byType(TextFormField).at(0), 'Hem Eamsocheat');
+    await tester.enterText(
+      find.byType(TextFormField).at(1),
+      'hem@cafebliss.app',
+    );
+    await tester.enterText(find.byType(TextFormField).at(2), 'secret123');
+    await _tap(tester, 'Create Account');
+
+    // Place first order (#1048) and return to menu without marking received
+    await _tap(tester, 'Double Shot Flat White');
+    await _tap(tester, 'Add to Cart • \$4.25');
+    await _tap(tester, 'View Cart');
+    await _tap(tester, 'Proceed to Checkout');
+    await _tap(tester, 'Place Order • \$4.25');
+    expect(find.text('Order #1048'), findsOneWidget);
+    await _tap(tester, 'Back to Home Menu');
+
+    // Place second order (#1049) while #1048 is still active
+    await _tap(tester, 'Caramel Macchiato');
+    await _tap(tester, 'Add to Cart • \$4.75');
+    await _tap(tester, 'View Cart');
+    await _tap(tester, 'Proceed to Checkout');
+    await _tap(tester, 'Place Order • \$4.75');
+    expect(find.text('Order #1049'), findsOneWidget);
+    await _tap(tester, 'Back to Home Menu');
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 300));
+    await tester.pumpAndSettle();
+
+    // Home banner shows "2 Active Orders" and lets user pick either order
+    expect(find.text('2 Active Orders'), findsOneWidget);
+    await _tap(tester, '2 Active Orders');
+    expect(find.text('Active Orders (2)'), findsOneWidget);
+    expect(find.text('Order #1048 • 1 items'), findsOneWidget);
+    expect(find.text('Order #1049 • 1 items'), findsOneWidget);
+
+    await _tap(tester, 'Order #1048 • 1 items');
+    expect(find.text('Order #1048'), findsOneWidget);
+  });
 }

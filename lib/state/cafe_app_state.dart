@@ -34,6 +34,9 @@ class CafeAppState extends ChangeNotifier {
   List<CartItem> get cartItems => List<CartItem>.unmodifiable(_data.cartItems);
   List<CafeOrder> get orderHistory =>
       List<CafeOrder>.unmodifiable(_data.orderHistory);
+  List<CafeOrder> get activeOrders => List<CafeOrder>.unmodifiable(
+    _data.orderHistory.where((order) => order.status != OrderStatus.completed),
+  );
   CafeOrder? get lastOrder =>
       _data.orderHistory.isEmpty ? null : _data.orderHistory.first;
 

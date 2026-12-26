@@ -7,45 +7,33 @@ class SectionBand extends StatelessWidget {
     super.key,
     required this.title,
     this.trailing,
-    this.topBorder = true,
   });
 
   final String title;
   final String? trailing;
-  final bool topBorder;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: BrutalistColors.concrete,
-        border: Border(
-          top: topBorder
-              ? const BorderSide(
-                  color: BrutalistColors.black,
-                  width: BrutalistTheme.borderWidth,
-                )
-              : BorderSide.none,
-          bottom: const BorderSide(
-            color: BrutalistColors.black,
-            width: BrutalistTheme.borderWidth,
-          ),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              title.toUpperCase(),
+              title,
               overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelLarge,
+              style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
           if (trailing != null) ...[
             const SizedBox(width: 8),
-            Text(trailing!, style: Theme.of(context).textTheme.labelLarge),
+            Text(
+              trailing!,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: BrutalistColors.taupe,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
         ],
       ),

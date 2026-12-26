@@ -18,10 +18,8 @@ class QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double boxHeight = compact ? 28 : 38;
-    final double buttonWidth = compact ? 28 : 42;
-    final double valueWidth = compact ? 34 : 54;
-    final double iconSize = compact ? 15 : 18;
+    final double size = compact ? 30 : 38;
+    final double iconSize = compact ? 16 : 18;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -29,65 +27,52 @@ class QuantityStepper extends StatelessWidget {
         GestureDetector(
           onTap: onDecrement,
           child: Container(
-            width: buttonWidth,
-            height: boxHeight,
+            width: size,
+            height: size,
             decoration: BoxDecoration(
               color: onDecrement == null
-                  ? BrutalistColors.concrete
+                  ? BrutalistColors.softSurface
                   : BrutalistColors.surface,
+              shape: BoxShape.circle,
               border: Border.all(
-                color: BrutalistColors.black,
+                color: BrutalistColors.hairline,
                 width: BrutalistTheme.borderWidth,
               ),
             ),
             child: Icon(
-              Icons.remove_sharp,
+              Icons.remove_rounded,
               size: iconSize,
               color: onDecrement == null
-                  ? BrutalistColors.textSecondary
-                  : BrutalistColors.black,
+                  ? BrutalistColors.taupe
+                  : BrutalistColors.espresso,
             ),
           ),
         ),
-        Container(
-          width: valueWidth,
-          height: boxHeight,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: BrutalistColors.concrete,
-            border: Border.symmetric(
-              horizontal: BorderSide(
-                color: BrutalistColors.black,
-                width: BrutalistTheme.borderWidth,
-              ),
-            ),
-          ),
+        SizedBox(
+          width: compact ? 30 : 40,
           child: Text(
             '$quantity',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontFamily: BrutalistTheme.monoFont,
-              fontWeight: FontWeight.w900,
-              fontSize: compact ? 12.5 : 14,
-              color: BrutalistColors.black,
+              fontWeight: FontWeight.w700,
+              fontSize: compact ? 14 : 16,
+              color: BrutalistColors.espresso,
             ),
           ),
         ),
         GestureDetector(
           onTap: onIncrement,
           child: Container(
-            width: buttonWidth,
-            height: boxHeight,
-            decoration: BoxDecoration(
-              color: BrutalistColors.black,
-              border: Border.all(
-                color: BrutalistColors.black,
-                width: BrutalistTheme.borderWidth,
-              ),
+            width: size,
+            height: size,
+            decoration: const BoxDecoration(
+              color: BrutalistColors.caramel,
+              shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.add_sharp,
+              Icons.add_rounded,
               size: iconSize,
-              color: BrutalistColors.background,
+              color: BrutalistColors.surface,
             ),
           ),
         ),

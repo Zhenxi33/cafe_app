@@ -8,7 +8,7 @@ Future<bool> showBrutalistConfirmDialog({
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = '[ CANCEL ]',
+  String cancelLabel = 'Cancel',
   bool isDanger = false,
 }) async {
   final result = await showDialog<bool>(
@@ -17,84 +17,60 @@ Future<bool> showBrutalistConfirmDialog({
       return Dialog(
         backgroundColor: BrutalistColors.surface,
         elevation: 0,
-        shape: const RoundedRectangleBorder(
-          side: BorderSide(
-            color: BrutalistColors.black,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(BrutalistTheme.cardRadius),
+          side: const BorderSide(
+            color: BrutalistColors.hairline,
             width: BrutalistTheme.borderWidth,
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: isDanger ? BrutalistColors.red : BrutalistColors.black,
-                border: const Border(
-                  bottom: BorderSide(
-                    color: BrutalistColors.black,
-                    width: BrutalistTheme.borderWidth,
-                  ),
-                ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: Theme.of(dialogContext).textTheme.titleLarge,
               ),
-              child: Text(
-                title.toUpperCase(),
-                style: const TextStyle(
-                  fontFamily: BrutalistTheme.monoFont,
-                  color: BrutalistColors.background,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.9,
-                ),
+              const SizedBox(height: 8),
+              Text(
+                message,
+                style: Theme.of(dialogContext).textTheme.bodyMedium,
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 20),
+              Row(
                 children: [
-                  Text(
-                    message,
-                    style: Theme.of(dialogContext).textTheme.bodyLarge,
+                  Expanded(
+                    child: BrutalistButton(
+                      label: cancelLabel,
+                      variant: BrutalistButtonVariant.outlined,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      onPressed: () => Navigator.of(dialogContext).pop(false),
+                    ),
                   ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: BrutalistButton(
-                          label: cancelLabel,
-                          variant: BrutalistButtonVariant.outlined,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 11,
-                          ),
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(false),
-                        ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: BrutalistButton(
+                      label: confirmLabel,
+                      variant: isDanger
+                          ? BrutalistButtonVariant.danger
+                          : BrutalistButtonVariant.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: BrutalistButton(
-                          label: confirmLabel,
-                          variant: isDanger
-                              ? BrutalistButtonVariant.danger
-                              : BrutalistButtonVariant.primary,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 11,
-                          ),
-                          onPressed: () =>
-                              Navigator.of(dialogContext).pop(true),
-                        ),
-                      ),
-                    ],
+                      onPressed: () => Navigator.of(dialogContext).pop(true),
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     },

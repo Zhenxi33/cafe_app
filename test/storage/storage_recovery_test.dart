@@ -83,7 +83,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('[ RETRY ]'), findsOneWidget);
+    expect(find.text('Retry'), findsOneWidget);
     expect(
       find.text('Your saved data could not be read. Nothing was deleted.'),
       findsOneWidget,
@@ -93,10 +93,10 @@ void main() {
     expect(await prefs.getString(LocalStorage.storageKey), '{not valid json');
 
     await prefs.remove(LocalStorage.storageKey);
-    await tester.tap(find.text('[ RETRY ]'));
+    await tester.tap(find.text('Retry'));
     await tester.pump(const Duration(milliseconds: 50));
     await tester.pumpAndSettle();
 
-    expect(find.text('[ SKIP ONBOARDING ]'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
   });
 }

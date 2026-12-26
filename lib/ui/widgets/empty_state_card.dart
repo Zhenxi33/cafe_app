@@ -26,15 +26,22 @@ class EmptyStateCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: BrutalistCard(
-          color: BrutalistColors.concrete,
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 38, color: BrutalistColors.black),
-              const SizedBox(height: 14),
+              Container(
+                width: 60,
+                height: 60,
+                decoration: const BoxDecoration(
+                  color: BrutalistColors.softSurface,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(icon, size: 28, color: BrutalistColors.caramel),
+              ),
+              const SizedBox(height: 16),
               Text(
-                title.toUpperCase(),
+                title,
                 style: Theme.of(context).textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
@@ -44,7 +51,7 @@ class EmptyStateCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 20),
               BrutalistButton(label: actionLabel, onPressed: onAction),
             ],
           ),

@@ -4,14 +4,17 @@ import 'package:intl/intl.dart';
 class BrutalistColors {
   BrutalistColors._();
 
-  static const Color background = Color(0xFFFFFFFF);
-  static const Color concrete = Color(0xFFEFEFEF);
-  static const Color surface = Color(0xFFFFFFFF);
-  static const Color black = Color(0xFF000000);
-  static const Color red = Color(0xFFE60000);
+  static const Color background = Color(0xFFFAF7F2); // Soft warm alabaster
+  static const Color surface = Color(0xFFFFFFFF); // Pure white
+  static const Color softSurface = Color(0xFFF3ECE2); // Warm cream pill/chip
+  static const Color espresso = Color(0xFF2C1E16); // Deep espresso brown
+  static const Color caramel = Color(0xFFC47D3E); // Muted caramel accent
+  static const Color taupe = Color(0xFF7A6F66); // Warm taupe secondary text
+  static const Color hairline = Color(0xFFE8E0D5); // Subtle 1px warm beige border
+  static const Color danger = Color(0xFFC04A3A); // Warm editorial terracotta red
 
-  static const Color textPrimary = Color(0xFF000000);
-  static const Color textSecondary = Color(0xFF333333);
+  static const Color textPrimary = espresso;
+  static const Color textSecondary = taupe;
 }
 
 class BrutalistFormatters {
@@ -22,171 +25,176 @@ class BrutalistFormatters {
     decimalDigits: 2,
   );
 
-  static final DateFormat _orderTime = DateFormat('yyyy-MM-dd HH:mm');
+  static final DateFormat _orderTime = DateFormat('h:mm a');
+  static final DateFormat _orderDate = DateFormat('MMM d, h:mm a');
 
   static String price(double amount) => _currency.format(amount);
 
-  static String orderDate(DateTime date) => _orderTime.format(date);
+  static String orderTime(DateTime date) => _orderTime.format(date);
+
+  static String orderDate(DateTime date) => _orderDate.format(date);
 }
 
 class BrutalistTheme {
   BrutalistTheme._();
 
-  static const double borderWidth = 1.5;
-  static const String monoFont = 'monospace';
+  static const double borderWidth = 1.0;
+  static const double cardRadius = 16.0;
+  static const double imageRadius = 14.0;
+  static const double controlRadius = 12.0;
+  static const double pillRadius = 999.0;
 
   static ThemeData get lightTheme {
     const colorScheme = ColorScheme(
       brightness: Brightness.light,
-      primary: BrutalistColors.black,
-      onPrimary: BrutalistColors.background,
-      secondary: BrutalistColors.concrete,
-      onSecondary: BrutalistColors.black,
-      error: BrutalistColors.red,
-      onError: BrutalistColors.background,
+      primary: BrutalistColors.espresso,
+      onPrimary: BrutalistColors.surface,
+      secondary: BrutalistColors.caramel,
+      onSecondary: BrutalistColors.surface,
+      error: BrutalistColors.danger,
+      onError: BrutalistColors.surface,
       surface: BrutalistColors.surface,
-      onSurface: BrutalistColors.textPrimary,
+      onSurface: BrutalistColors.espresso,
     );
 
     return ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: BrutalistColors.background,
       dividerTheme: const DividerThemeData(
-        color: BrutalistColors.black,
+        color: BrutalistColors.hairline,
         thickness: borderWidth,
         space: borderWidth,
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: BrutalistColors.background,
-        foregroundColor: BrutalistColors.black,
+        foregroundColor: BrutalistColors.espresso,
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: false,
+        centerTitle: true,
         shape: Border(
-          bottom: BorderSide(color: BrutalistColors.black, width: borderWidth),
+          bottom: BorderSide(
+            color: BrutalistColors.hairline,
+            width: borderWidth,
+          ),
         ),
         titleTextStyle: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.black,
-          fontSize: 16,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1.0,
+          color: BrutalistColors.espresso,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
         ),
       ),
       textTheme: const TextTheme(
         displaySmall: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 26,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.8,
+          color: BrutalistColors.espresso,
+          fontSize: 30,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.5,
           height: 1.15,
         ),
         headlineSmall: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 19,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.8,
+          color: BrutalistColors.espresso,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
         titleLarge: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 15,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.8,
+          color: BrutalistColors.espresso,
+          fontSize: 17,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 14,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.4,
-        ),
-        bodyLarge: TextStyle(
-          color: BrutalistColors.textPrimary,
-          fontSize: 14,
+          color: BrutalistColors.espresso,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
-        bodyMedium: TextStyle(
-          color: BrutalistColors.textSecondary,
-          fontSize: 12.5,
+        bodyLarge: TextStyle(
+          color: BrutalistColors.espresso,
+          fontSize: 14.5,
           fontWeight: FontWeight.w500,
-          height: 1.4,
+        ),
+        bodyMedium: TextStyle(
+          color: BrutalistColors.taupe,
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          height: 1.45,
         ),
         labelLarge: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
+          color: BrutalistColors.espresso,
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
         ),
       ),
-      inputDecorationTheme: const InputDecorationTheme(
+      inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: BrutalistColors.surface,
-        contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        hintStyle: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textSecondary,
-          fontSize: 12.5,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 13,
+        ),
+        hintStyle: const TextStyle(
+          color: BrutalistColors.taupe,
+          fontSize: 13.5,
+          fontWeight: FontWeight.w400,
+        ),
+        labelStyle: const TextStyle(
+          color: BrutalistColors.taupe,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
-        labelStyle: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.textPrimary,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-        ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: BrutalistColors.black,
+          borderRadius: BorderRadius.circular(controlRadius),
+          borderSide: const BorderSide(
+            color: BrutalistColors.hairline,
             width: borderWidth,
           ),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: BrutalistColors.black, width: 2.0),
+          borderRadius: BorderRadius.circular(controlRadius),
+          borderSide: const BorderSide(
+            color: BrutalistColors.caramel,
+            width: 1.5,
+          ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(
-            color: BrutalistColors.red,
+          borderRadius: BorderRadius.circular(controlRadius),
+          borderSide: const BorderSide(
+            color: BrutalistColors.danger,
             width: borderWidth,
           ),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: BorderSide(color: BrutalistColors.red, width: 2.0),
+          borderRadius: BorderRadius.circular(controlRadius),
+          borderSide: const BorderSide(
+            color: BrutalistColors.danger,
+            width: 1.5,
+          ),
         ),
       ),
-      snackBarTheme: const SnackBarThemeData(
-        backgroundColor: BrutalistColors.black,
-        contentTextStyle: TextStyle(
-          fontFamily: monoFont,
-          color: BrutalistColors.background,
-          fontSize: 12,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.8,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: BrutalistColors.espresso,
+        contentTextStyle: const TextStyle(
+          color: BrutalistColors.surface,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
         ),
-        behavior: SnackBarBehavior.fixed,
+        behavior: SnackBarBehavior.floating,
         elevation: 0,
-        shape: RoundedRectangleBorder(),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(controlRadius),
+        ),
       ),
       checkboxTheme: CheckboxThemeData(
-        shape: const RoundedRectangleBorder(),
-        side: const BorderSide(
-          color: BrutalistColors.black,
-          width: borderWidth,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+        side: const BorderSide(color: BrutalistColors.taupe, width: 1.4),
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return BrutalistColors.black;
+            return BrutalistColors.caramel;
           }
           return BrutalistColors.surface;
         }),
-        checkColor: WidgetStateProperty.all(BrutalistColors.background),
+        checkColor: WidgetStateProperty.all(BrutalistColors.surface),
       ),
     );
   }

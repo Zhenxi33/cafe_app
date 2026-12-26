@@ -10,13 +10,15 @@ class BrutalistButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.variant = BrutalistButtonVariant.primary,
+    this.icon,
     this.fullWidth = true,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
   });
 
   final String label;
   final VoidCallback? onPressed;
   final BrutalistButtonVariant variant;
+  final IconData? icon;
   final bool fullWidth;
   final EdgeInsetsGeometry padding;
 
@@ -31,30 +33,33 @@ class BrutalistButton extends StatelessWidget {
     switch (variant) {
       case BrutalistButtonVariant.primary:
         fillColor = isDisabled
-            ? BrutalistColors.concrete
-            : BrutalistColors.black;
+            ? BrutalistColors.softSurface
+            : BrutalistColors.espresso;
         foregroundColor = isDisabled
-            ? BrutalistColors.textSecondary
-            : BrutalistColors.background;
-        borderColor = BrutalistColors.black;
+            ? BrutalistColors.taupe
+            : BrutalistColors.surface;
+        borderColor = fillColor;
       case BrutalistButtonVariant.outlined:
         fillColor = BrutalistColors.surface;
         foregroundColor = isDisabled
-            ? BrutalistColors.textSecondary
-            : BrutalistColors.black;
-        borderColor = BrutalistColors.black;
+            ? BrutalistColors.taupe
+            : BrutalistColors.espresso;
+        borderColor = BrutalistColors.hairline;
       case BrutalistButtonVariant.danger:
-        fillColor = isDisabled ? BrutalistColors.concrete : BrutalistColors.red;
+        fillColor = isDisabled
+            ? BrutalistColors.softSurface
+            : BrutalistColors.danger;
         foregroundColor = isDisabled
-            ? BrutalistColors.textSecondary
-            : BrutalistColors.background;
-        borderColor = isDisabled ? BrutalistColors.black : BrutalistColors.red;
+            ? BrutalistColors.taupe
+            : BrutalistColors.surface;
+        borderColor = fillColor;
     }
 
     return Container(
       width: fullWidth ? double.infinity : null,
       decoration: BoxDecoration(
         color: fillColor,
+        borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
         border: Border.all(
           color: borderColor,
           width: BrutalistTheme.borderWidth,
@@ -62,21 +67,33 @@ class BrutalistButton extends StatelessWidget {
       ),
       child: Material(
         color: Colors.transparent,
+        borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
         child: InkWell(
           onTap: onPressed,
+          borderRadius: BorderRadius.circular(BrutalistTheme.controlRadius),
           child: Padding(
             padding: padding,
-            child: Text(
-              label.toUpperCase(),
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontFamily: BrutalistTheme.monoFont,
-                color: foregroundColor,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 0.9,
-              ),
+            child: Row(
+              mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: foregroundColor),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: foregroundColor,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

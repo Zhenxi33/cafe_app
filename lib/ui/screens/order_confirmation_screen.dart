@@ -5,9 +5,8 @@ import 'package:flutter/material.dart';
 import '../../model/order.dart';
 import '../../state/cafe_app_state.dart';
 import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
 import '../widgets/brutalist_button.dart';
-import '../widgets/section_band.dart';
+import '../widgets/brutalist_card.dart';
 
 class OrderConfirmationScreen extends StatefulWidget {
   const OrderConfirmationScreen({
@@ -69,7 +68,7 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
     if (!mounted) return;
     setState(() => _order = completed);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('[ ORDER ${_order.id} COMPLETED ]')),
+      SnackBar(content: Text('Order ${_order.id} marked as received')),
     );
   }
 
@@ -86,123 +85,136 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
     }
   }
 
+  double get _progressValue {
+    switch (_order.status) {
+      case OrderStatus.placed:
+        return 0.35;
+      case OrderStatus.preparing:
+        return 0.70;
+      case OrderStatus.ready:
+      case OrderStatus.completed:
+        return 1.0;
+    }
+  }
+
+  String get _progressPercent => '${(_progressValue * 100).round()}%';
+
+  String get _headlineStatus {
+    switch (_order.status) {
+      case OrderStatus.placed:
+        return 'ORDER RECEIVED ☕';
+      case OrderStatus.preparing:
+        return 'PREPARING YOUR ORDER ☕';
+      case OrderStatus.ready:
+        return 'READY FOR PICKUP ☕';
+      case OrderStatus.completed:
+        return 'ORDER COMPLETED ✓';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _order.status == OrderStatus.completed;
+    final placedTime = BrutalistFormatters.orderTime(_order.createdAt);
+    final estimateTime = BrutalistFormatters.orderTime(
+      _order.createdAt.add(const Duration(minutes: 10)),
+    );
 
     return Scaffold(
-      appBar: AppBar(title: Text('[ ORDER ${_order.id} ]')),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      appBar: AppBar(
+        title: Column(
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isCompleted
-                    ? BrutalistColors.black
-                    : BrutalistColors.concrete,
-                border: const Border(
-                  bottom: BorderSide(
-                    color: BrutalistColors.black,
-                    width: BrutalistTheme.borderWidth,
-                  ),
-                ),
+            Text(
+              'Order ${_order.id}',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            Text(
+              isCompleted ? 'Order Completed' : 'Order Confirmed',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 11.5,
               ),
+            ),
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            BrutalistCard(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  BrutalistBadge.forTag(_order.status.label),
-                  const SizedBox(height: 10),
                   Text(
-                    _order.status.displayStep.toUpperCase(),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      color: isCompleted
-                          ? BrutalistColors.background
-                          : BrutalistColors.black,
+                    _headlineStatus,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.3,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    BrutalistFormatters.orderDate(_order.createdAt),
-                    style: TextStyle(
-                      fontFamily: BrutalistTheme.monoFont,
-                      fontSize: 11.5,
-                      color: isCompleted
-                          ? BrutalistColors.concrete
-                          : BrutalistColors.textSecondary,
+                    isCompleted
+                        ? 'Picked up at Cafe Bliss Counter • ${_order.paymentMethod}'
+                        : 'Ready in ~6 minutes • Pickup Counter',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const Divider(height: 24),
+                  _TimelineStep(
+                    title: 'Order Placed',
+                    subtitle: placedTime,
+                    completed: _activeStepIndex >= 0,
+                    active: _activeStepIndex == 0,
+                  ),
+                  _TimelineStep(
+                    title: 'Brewing & Preparing',
+                    trailing: _progressPercent,
+                    completed: _activeStepIndex >= 2,
+                    active: _activeStepIndex == 1,
+                    progressBar: ClipRRect(
+                      borderRadius: BorderRadius.circular(
+                        BrutalistTheme.pillRadius,
+                      ),
+                      child: LinearProgressIndicator(
+                        value: _progressValue,
+                        minHeight: 6,
+                        color: BrutalistColors.caramel,
+                        backgroundColor: BrutalistColors.softSurface,
+                      ),
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SectionBand(title: 'STATUS TIMELINE', topBorder: false),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  _TimelineRow(
-                    stepCode: '01',
-                    title: 'ORDER PLACED',
-                    subtitle: 'Ticket ${_order.id} received.',
-                    done: _activeStepIndex >= 0,
-                  ),
-                  _TimelineRow(
-                    stepCode: '02',
-                    title: 'BREWING & CRAFTING',
-                    subtitle: 'Barista is preparing your order.',
-                    done: _activeStepIndex >= 1,
-                  ),
-                  _TimelineRow(
-                    stepCode: '03',
-                    title: 'READY AT COUNTER',
-                    subtitle: 'Collect at Cafe Bliss Counter.',
-                    done: _activeStepIndex >= 2,
+                  _TimelineStep(
+                    title: 'Ready for Pickup',
+                    subtitle: isCompleted
+                        ? 'Received & enjoyed'
+                        : 'Estimate $estimateTime',
+                    completed: _activeStepIndex >= 2,
+                    active: _activeStepIndex == 2,
                     isLast: true,
                   ),
                 ],
               ),
             ),
-            const SectionBand(title: 'RECEIPT'),
-            Padding(
-              padding: const EdgeInsets.all(16),
+            const SizedBox(height: 14),
+            BrutalistCard(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'TICKET ${_order.id}',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      BrutalistBadge(label: _order.paymentMethod),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'PICKUP // CAFE BLISS COUNTER',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const Divider(height: 20),
                   ..._order.items.map(
                     (item) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            '[${item.quantity}x]',
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                          const SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  item.drink.name,
+                                  '${item.quantity} × ${item.drink.name}',
                                   style: Theme.of(context).textTheme.bodyLarge,
                                 ),
                                 Text(
@@ -215,55 +227,58 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            BrutalistFormatters.price(item.totalPrice),
-                            style: Theme.of(context).textTheme.labelLarge,
+                            '(${BrutalistFormatters.price(item.totalPrice)})',
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 20),
+                  const Divider(height: 22),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'TOTAL PAID',
-                        style: Theme.of(context).textTheme.titleLarge,
+                        'Subtotal',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
                       Text(
                         BrutalistFormatters.price(_order.total),
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  if (!isCompleted)
-                    BrutalistButton(
-                      label: '[ MARK AS RECEIVED ]',
-                      onPressed: _markAsReceived,
-                    )
-                  else
-                    const BrutalistButton(
-                      label: '[ ORDER RECEIVED & COMPLETED ]',
-                      onPressed: null,
-                    ),
-                  const SizedBox(height: 10),
-                  BrutalistButton(
-                    label: '[ BACK TO HOME MENU ]',
-                    variant: BrutalistButtonVariant.outlined,
-                    onPressed: () {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    },
-                  ),
-                ],
+            const SizedBox(height: 22),
+            if (!isCompleted) ...[
+              BrutalistButton(
+                label: 'Mark as Received',
+                icon: Icons.check_circle_outline_rounded,
+                onPressed: _markAsReceived,
               ),
+              const SizedBox(height: 8),
+              Text(
+                'Tap when you have received your order',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: 12,
+                ),
+              ),
+            ] else
+              const BrutalistButton(
+                label: 'Order Received & Completed',
+                icon: Icons.verified_outlined,
+                onPressed: null,
+              ),
+            const SizedBox(height: 12),
+            BrutalistButton(
+              label: 'Back to Home Menu',
+              variant: BrutalistButtonVariant.outlined,
+              onPressed: () {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+              },
             ),
           ],
         ),
@@ -272,69 +287,134 @@ class _OrderConfirmationScreenState extends State<OrderConfirmationScreen> {
   }
 }
 
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({
-    required this.stepCode,
+class _TimelineStep extends StatelessWidget {
+  const _TimelineStep({
     required this.title,
-    required this.subtitle,
-    required this.done,
+    this.subtitle,
+    this.trailing,
+    this.progressBar,
+    required this.completed,
+    required this.active,
     this.isLast = false,
   });
 
-  final String stepCode;
   final String title;
-  final String subtitle;
-  final bool done;
+  final String? subtitle;
+  final String? trailing;
+  final Widget? progressBar;
+  final bool completed;
+  final bool active;
   final bool isLast;
 
   @override
   Widget build(BuildContext context) {
+    final Widget dot;
+    if (completed) {
+      dot = Container(
+        width: 20,
+        height: 20,
+        decoration: const BoxDecoration(
+          color: BrutalistColors.caramel,
+          shape: BoxShape.circle,
+        ),
+        child: const Icon(
+          Icons.check_rounded,
+          size: 13,
+          color: BrutalistColors.surface,
+        ),
+      );
+    } else if (active) {
+      dot = Container(
+        width: 20,
+        height: 20,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: BrutalistColors.softSurface,
+          shape: BoxShape.circle,
+          border: Border.all(color: BrutalistColors.caramel, width: 1.5),
+        ),
+        child: Container(
+          width: 8,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: BrutalistColors.caramel,
+            shape: BoxShape.circle,
+          ),
+        ),
+      );
+    } else {
+      dot = Container(
+        width: 20,
+        height: 20,
+        decoration: BoxDecoration(
+          color: BrutalistColors.surface,
+          shape: BoxShape.circle,
+          border: Border.all(color: BrutalistColors.hairline, width: 1.5),
+        ),
+      );
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Column(
           children: [
-            Container(
-              width: 24,
-              height: 24,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: done ? BrutalistColors.black : BrutalistColors.surface,
-                border: Border.all(
-                  color: BrutalistColors.black,
-                  width: BrutalistTheme.borderWidth,
-                ),
-              ),
-              child: Text(
-                done ? 'X' : stepCode,
-                style: TextStyle(
-                  fontFamily: BrutalistTheme.monoFont,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  color: done
-                      ? BrutalistColors.background
-                      : BrutalistColors.black,
-                ),
-              ),
-            ),
+            dot,
             if (!isLast)
               Container(
                 width: 1.5,
-                height: 34,
-                color: BrutalistColors.black,
+                height: progressBar != null ? 44 : 32,
+                color: completed || active
+                    ? BrutalistColors.caramel
+                    : BrutalistColors.hairline,
               ),
           ],
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: EdgeInsets.only(bottom: isLast ? 0 : 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Theme.of(context).textTheme.labelLarge),
-                const SizedBox(height: 2),
-                Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          fontWeight: active || completed
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (trailing != null) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        trailing!,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: BrutalistColors.caramel,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 12,
+                    ),
+                  ),
+                ],
+                if (progressBar != null) ...[
+                  const SizedBox(height: 8),
+                  progressBar!,
+                ],
               ],
             ),
           ),

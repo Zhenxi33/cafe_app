@@ -70,10 +70,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('${widget.drink.name.toUpperCase()} ADDED TO CART'),
+          content: Text('${widget.drink.name} added to cart'),
           action: SnackBarAction(
-            label: 'VIEW CART',
-            textColor: BrutalistColors.background,
+            label: 'View Cart',
+            textColor: BrutalistColors.caramel,
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -92,7 +92,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ITEM SPEC'),
+        title: const Text('Drink Details'),
         actions: [
           ListenableBuilder(
             listenable: widget.state,
@@ -101,8 +101,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               return IconButton(
                 onPressed: () => widget.state.toggleFavorite(drink.id),
                 icon: Icon(
-                  isFav ? Icons.favorite_sharp : Icons.favorite_border_sharp,
-                  color: isFav ? BrutalistColors.red : BrutalistColors.black,
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: isFav
+                      ? BrutalistColors.danger
+                      : BrutalistColors.espresso,
                 ),
               );
             },
@@ -110,16 +114,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         ],
       ),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               children: [
                 DrinkImageFrame(
-                  imageUrl: drink.imageUrl,
                   assetPath: drink.assetPath,
                   width: double.infinity,
-                  height: 240,
+                  height: 250,
+                  radius: 16,
                 ),
                 if (drink.badge != null)
                   Positioned(
@@ -129,160 +134,151 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   ),
               ],
             ),
-            const Divider(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
+            const SizedBox(height: 18),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            BrutalistBadge(label: drink.category),
-                            const SizedBox(height: 8),
-                            Text(
-                              drink.name.toUpperCase(),
-                              style: Theme.of(context).textTheme.headlineSmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
+                      BrutalistBadge.forTag(drink.category),
+                      const SizedBox(height: 8),
                       Text(
-                        BrutalistFormatters.price(drink.price),
+                        drink.name,
                         style: Theme.of(context).textTheme.headlineSmall,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 10),
-                  Text(
-                    drink.description,
-                    style: Theme.of(context).textTheme.bodyMedium,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  BrutalistFormatters.price(drink.price),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: BrutalistColors.caramel,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 10),
+            Text(
+              drink.description,
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 20),
             const Divider(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (!_isBakery) ...[
-                    const _SectionTitle(title: 'CUP SIZE'),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: _sizes.map((size) {
-                        final extra = CartItem.sizeExtra(size);
-                        final label = extra == 0
-                            ? size
-                            : '$size +${BrutalistFormatters.price(extra)}';
-                        return Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(
-                              right: size == _sizes.last ? 0 : 8,
-                            ),
-                            child: _OptionCell(
-                              label: label,
-                              selected: _selectedSize == size,
-                              onTap: () => setState(() => _selectedSize = size),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    const _SectionTitle(title: 'SUGAR LEVEL'),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _sugarLevels.map((level) {
-                        return _OptionCell(
-                          label: level,
-                          selected: _selectedSugar == level,
-                          onTap: () => setState(() => _selectedSugar = level),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    const _SectionTitle(title: 'ICE LEVEL'),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: _iceLevels.map((level) {
-                        return _OptionCell(
-                          label: level,
-                          selected: _selectedIce == level,
-                          onTap: () => setState(() => _selectedIce = level),
-                        );
-                      }).toList(),
-                    ),
-                    const SizedBox(height: 16),
-                    const _SectionTitle(title: 'OPTIONAL ADD-ONS'),
-                    const SizedBox(height: 8),
-                    BrutalistCard(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
+            const SizedBox(height: 18),
+            if (!_isBakery) ...[
+              const _SectionTitle(title: 'Cup Size'),
+              const SizedBox(height: 10),
+              Row(
+                children: _sizes.map((size) {
+                  final extra = CartItem.sizeExtra(size);
+                  final label = extra == 0
+                      ? size
+                      : '$size (+${BrutalistFormatters.price(extra)})';
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: size == _sizes.last ? 0 : 8,
                       ),
-                      child: Column(
-                        children: DrinkAddOn.available.map((addOn) {
-                          final checked = _selectedAddOns.contains(addOn.name);
-                          return CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
-                            dense: true,
-                            value: checked,
-                            onChanged: (value) {
-                              setState(() {
-                                if (value ?? false) {
-                                  _selectedAddOns.add(addOn.name);
-                                } else {
-                                  _selectedAddOns.remove(addOn.name);
-                                }
-                              });
-                            },
-                            title: Text(
-                              addOn.name,
-                              style: Theme.of(context).textTheme.bodyLarge,
-                            ),
-                            secondary: Text(
-                              '+${BrutalistFormatters.price(addOn.price)}',
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                          );
-                        }).toList(),
+                      child: _OptionPill(
+                        label: label,
+                        selected: _selectedSize == size,
+                        onTap: () => setState(() => _selectedSize = size),
                       ),
                     ),
-                    const SizedBox(height: 16),
-                  ],
-                  const _SectionTitle(title: 'QUANTITY'),
-                  const SizedBox(height: 8),
-                  QuantityStepper(
-                    quantity: _quantity,
-                    onDecrement: _quantity > 1
-                        ? () => setState(() => _quantity--)
-                        : null,
-                    onIncrement: () => setState(() => _quantity++),
-                  ),
-                ],
+                  );
+                }).toList(),
               ),
+              const SizedBox(height: 18),
+              const _SectionTitle(title: 'Sugar Level'),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _sugarLevels.map((level) {
+                  return _OptionPill(
+                    label: level,
+                    selected: _selectedSugar == level,
+                    onTap: () => setState(() => _selectedSugar = level),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+              const _SectionTitle(title: 'Ice Level'),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _iceLevels.map((level) {
+                  return _OptionPill(
+                    label: level,
+                    selected: _selectedIce == level,
+                    onTap: () => setState(() => _selectedIce = level),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 18),
+              const _SectionTitle(title: 'Optional Add-Ons'),
+              const SizedBox(height: 10),
+              BrutalistCard(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                child: Column(
+                  children: DrinkAddOn.available.map((addOn) {
+                    final checked = _selectedAddOns.contains(addOn.name);
+                    return CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: checked,
+                      onChanged: (value) {
+                        setState(() {
+                          if (value ?? false) {
+                            _selectedAddOns.add(addOn.name);
+                          } else {
+                            _selectedAddOns.remove(addOn.name);
+                          }
+                        });
+                      },
+                      title: Text(
+                        addOn.name,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                      secondary: Text(
+                        '+${BrutalistFormatters.price(addOn.price)}',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: BrutalistColors.caramel,
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 18),
+            ],
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const _SectionTitle(title: 'Quantity'),
+                QuantityStepper(
+                  quantity: _quantity,
+                  onDecrement: _quantity > 1
+                      ? () => setState(() => _quantity--)
+                      : null,
+                  onIncrement: () => setState(() => _quantity++),
+                ),
+              ],
             ),
           ],
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: BrutalistColors.concrete,
+          color: BrutalistColors.surface,
           border: Border(
             top: BorderSide(
-              color: BrutalistColors.black,
+              color: BrutalistColors.hairline,
               width: BrutalistTheme.borderWidth,
             ),
           ),
@@ -290,8 +286,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         child: SafeArea(
           top: false,
           child: BrutalistButton(
-            label:
-                '[ ADD TO CART • ${BrutalistFormatters.price(_totalPrice)} ]',
+            label: 'Add to Cart • ${BrutalistFormatters.price(_totalPrice)}',
             onPressed: _addToCart,
           ),
         ),
@@ -307,12 +302,12 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(title, style: Theme.of(context).textTheme.labelLarge);
+    return Text(title, style: Theme.of(context).textTheme.titleMedium);
   }
 }
 
-class _OptionCell extends StatelessWidget {
-  const _OptionCell({
+class _OptionPill extends StatelessWidget {
+  const _OptionPill({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -324,28 +319,29 @@ class _OptionCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? BrutalistColors.black : BrutalistColors.surface,
+          color: selected ? BrutalistColors.espresso : BrutalistColors.surface,
+          borderRadius: BorderRadius.circular(BrutalistTheme.pillRadius),
           border: Border.all(
-            color: BrutalistColors.black,
+            color: selected
+                ? BrutalistColors.espresso
+                : BrutalistColors.hairline,
             width: BrutalistTheme.borderWidth,
           ),
         ),
         child: Text(
-          label.toUpperCase(),
+          label,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontFamily: BrutalistTheme.monoFont,
-            fontSize: 11.5,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.6,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
             color: selected
-                ? BrutalistColors.background
-                : BrutalistColors.black,
+                ? BrutalistColors.surface
+                : BrutalistColors.espresso,
           ),
         ),
       ),

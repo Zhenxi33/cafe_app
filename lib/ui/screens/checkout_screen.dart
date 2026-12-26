@@ -17,10 +17,8 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  String _paymentMethod = 'ABA Pay';
+  static const String _paymentMethod = 'Cash';
   bool _isPlacingOrder = false;
-
-  static const List<String> _paymentMethods = ['ABA Pay', 'Cash', 'Card'];
 
   Future<void> _placeOrder() async {
     if (widget.state.isCartEmpty || _isPlacingOrder) return;
@@ -46,7 +44,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       setState(() => _isPlacingOrder = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('COULD NOT SAVE ORDER. PLEASE TRY AGAIN.'),
+          content: Text('Could not save your order. Please try again.'),
         ),
       );
     }
@@ -57,119 +55,89 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final total = widget.state.cartSubtotal;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('CHECKOUT SUMMARY')),
+      appBar: AppBar(title: const Text('Checkout Summary')),
       body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SectionBand(title: '01 // STORE PICKUP', topBorder: false),
-            const Padding(
-              padding: EdgeInsets.all(14),
-              child: BrutalistCard(
-                color: BrutalistColors.concrete,
-                padding: EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'CAFE BLISS PICKUP COUNTER',
-                      style: TextStyle(
-                        fontFamily: BrutalistTheme.monoFont,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 12.5,
-                      ),
+            const SectionBand(title: 'Store Pickup'),
+            BrutalistCard(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: const BoxDecoration(
+                      color: BrutalistColors.softSurface,
+                      shape: BoxShape.circle,
                     ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Estimated wait: 5–10 min. Show your order number at the counter when READY.',
-                      style: TextStyle(fontSize: 12),
+                    child: const Icon(
+                      Icons.storefront_outlined,
+                      size: 20,
+                      color: BrutalistColors.caramel,
                     ),
-                  ],
-                ),
-              ),
-            ),
-            const SectionBand(title: '02 // PAYMENT METHOD'),
-            Column(
-              children: _paymentMethods.map((method) {
-                final selected = _paymentMethod == method;
-                final String detail;
-                switch (method) {
-                  case 'ABA Pay':
-                    detail = 'KHQR INSTANT SCAN';
-                  case 'Card':
-                    detail = 'VISA / MASTERCARD';
-                  default:
-                    detail = 'PAY AT COUNTER';
-                }
-                return InkWell(
-                  onTap: () => setState(() => _paymentMethod = method),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? BrutalistColors.black
-                          : BrutalistColors.surface,
-                      border: const Border(
-                        bottom: BorderSide(
-                          color: BrutalistColors.black,
-                          width: BrutalistTheme.borderWidth,
-                        ),
-                      ),
-                    ),
-                    child: Row(
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          selected ? '[X]' : '[ ]',
-                          style: TextStyle(
-                            fontFamily: BrutalistTheme.monoFont,
-                            fontWeight: FontWeight.w900,
-                            color: selected
-                                ? BrutalistColors.background
-                                : BrutalistColors.black,
-                          ),
+                          'Cafe Bliss Pickup Counter',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                method.toUpperCase(),
-                                style: TextStyle(
-                                  fontFamily: BrutalistTheme.monoFont,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 13,
-                                  color: selected
-                                      ? BrutalistColors.background
-                                      : BrutalistColors.black,
-                                ),
-                              ),
-                              Text(
-                                detail,
-                                style: TextStyle(
-                                  fontFamily: BrutalistTheme.monoFont,
-                                  fontSize: 10.5,
-                                  color: selected
-                                      ? BrutalistColors.concrete
-                                      : BrutalistColors.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Ready in ~6 minutes • Show your order number at the counter',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontSize: 12),
                         ),
                       ],
                     ),
                   ),
-                );
-              }).toList(),
+                ],
+              ),
             ),
-            const SectionBand(title: '03 // ORDER SUMMARY'),
-            Padding(
-              padding: const EdgeInsets.all(14),
+            const SizedBox(height: 20),
+            const SectionBand(title: 'Payment Method'),
+            BrutalistCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.payments_outlined,
+                    size: 22,
+                    color: BrutalistColors.caramel,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Cash',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        Text(
+                          'Pay at pickup counter',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: BrutalistColors.caramel,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            const SectionBand(title: 'Order Summary'),
+            BrutalistCard(
               child: Column(
                 children: [
                   ...widget.state.cartItems.map(
@@ -179,8 +147,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '[${item.quantity}x]',
-                            style: Theme.of(context).textTheme.labelLarge,
+                            '${item.quantity} ×',
+                            style: Theme.of(context).textTheme.labelLarge
+                                ?.copyWith(color: BrutalistColors.caramel),
                           ),
                           const SizedBox(width: 10),
                           Expanded(
@@ -194,26 +163,26 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 Text(
                                   item.customizationSummary,
                                   style: Theme.of(context).textTheme.bodyMedium
-                                      ?.copyWith(fontSize: 11.5),
+                                      ?.copyWith(fontSize: 12),
                                 ),
                               ],
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            BrutalistFormatters.price(item.totalPrice),
-                            style: Theme.of(context).textTheme.labelLarge,
+                            '(${BrutalistFormatters.price(item.totalPrice)})',
+                            style: Theme.of(context).textTheme.bodyMedium,
                           ),
                         ],
                       ),
                     ),
                   ),
-                  const Divider(height: 20),
+                  const Divider(height: 22),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'TOTAL',
+                        'Total',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       Text(
@@ -229,12 +198,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         ),
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: const BoxDecoration(
-          color: BrutalistColors.concrete,
+          color: BrutalistColors.surface,
           border: Border(
             top: BorderSide(
-              color: BrutalistColors.black,
+              color: BrutalistColors.hairline,
               width: BrutalistTheme.borderWidth,
             ),
           ),
@@ -242,7 +211,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         child: SafeArea(
           top: false,
           child: BrutalistButton(
-            label: '[ PLACE ORDER • ${BrutalistFormatters.price(total)} ]',
+            label: 'Place Order • ${BrutalistFormatters.price(total)}',
             onPressed: _isPlacingOrder ? null : _placeOrder,
           ),
         ),

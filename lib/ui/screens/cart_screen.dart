@@ -4,6 +4,7 @@ import '../../model/cart_item.dart';
 import '../../state/cafe_app_state.dart';
 import '../theme/brutalist_theme.dart';
 import '../widgets/brutalist_button.dart';
+import '../widgets/brutalist_card.dart';
 import '../widgets/confirmation_dialog.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/empty_state_card.dart';
@@ -19,7 +20,7 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('SHOPPING CART'),
+        title: const Text('Shopping Cart'),
         actions: [
           ListenableBuilder(
             listenable: state,
@@ -29,9 +30,9 @@ class CartScreen extends StatelessWidget {
                 onPressed: () async {
                   final confirmed = await showBrutalistConfirmDialog(
                     context: context,
-                    title: 'CLEAR CART',
+                    title: 'Clear Cart',
                     message: 'Remove all items from your shopping cart?',
-                    confirmLabel: '[ CLEAR ]',
+                    confirmLabel: 'Clear',
                     isDanger: true,
                   );
                   if (confirmed) {
@@ -39,12 +40,11 @@ class CartScreen extends StatelessWidget {
                   }
                 },
                 child: const Text(
-                  '[ CLEAR ]',
+                  'Clear',
                   style: TextStyle(
-                    fontFamily: BrutalistTheme.monoFont,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                    color: BrutalistColors.red,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: BrutalistColors.danger,
                   ),
                 ),
               );
@@ -56,16 +56,25 @@ class CartScreen extends StatelessWidget {
         listenable: state,
         builder: (context, _) {
           if (state.isCartEmpty) {
-            return _buildEmptyState(context);
+            return EmptyStateCard(
+              icon: Icons.shopping_bag_outlined,
+              title: 'Your cart is empty',
+              message:
+                  'Explore our espresso, cold brew, matcha, and bakery items to start an order.',
+              actionLabel: 'Browse Menu',
+              onAction: () => Navigator.of(context).pop(),
+            );
           }
 
           return Column(
             children: [
               Expanded(
-                child: ListView.builder(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
                   itemCount: state.cartItems.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    return _CartItemRow(
+                    return _CartItemCard(
                       state: state,
                       item: state.cartItems[index],
                     );
@@ -80,24 +89,14 @@ class CartScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context) {
-    return EmptyStateCard(
-      icon: Icons.shopping_bag_outlined,
-      title: '[ CART IS EMPTY ]',
-      message: 'Select drinks or pastries from the menu to begin an order.',
-      actionLabel: '[ BROWSE MENU ]',
-      onAction: () => Navigator.of(context).pop(),
-    );
-  }
-
   Widget _buildSummaryFooter(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: const BoxDecoration(
-        color: BrutalistColors.concrete,
+        color: BrutalistColors.surface,
         border: Border(
           top: BorderSide(
-            color: BrutalistColors.black,
+            color: BrutalistColors.hairline,
             width: BrutalistTheme.borderWidth,
           ),
         ),
@@ -111,9 +110,11 @@ class CartScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'SUBTOTAL (${state.cartItemCount} ITEMS)',
+                    'Subtotal (${state.cartItemCount} items)',
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelLarge,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 14,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -123,9 +124,9 @@ class CartScreen extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             BrutalistButton(
-              label: '[ PROCEED TO CHECKOUT ]',
+              label: 'Proceed to Checkout',
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -141,95 +142,81 @@ class CartScreen extends StatelessWidget {
   }
 }
 
-class _CartItemRow extends StatelessWidget {
-  const _CartItemRow({required this.state, required this.item});
+class _CartItemCard extends StatelessWidget {
+  const _CartItemCard({required this.state, required this.item});
 
   final CafeAppState state;
   final CartItem item;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: BrutalistColors.surface,
-        border: Border(
-          bottom: BorderSide(
-            color: BrutalistColors.black,
-            width: BrutalistTheme.borderWidth,
+    return BrutalistCard(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DrinkImageFrame(
+            assetPath: item.drink.assetPath,
+            width: 82,
+            height: 82,
+            radius: 12,
           ),
-        ),
-      ),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DrinkImageFrame(
-              imageUrl: item.drink.imageUrl,
-              assetPath: item.drink.assetPath,
-              width: 96,
-              height: 100,
-            ),
-            const VerticalDivider(),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.drink.name,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => state.removeCartItem(item.id),
-                          child: const Padding(
-                            padding: EdgeInsets.only(left: 8),
-                            child: Icon(
-                              Icons.close_sharp,
-                              size: 18,
-                              color: BrutalistColors.red,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Expanded(
+                      child: Text(
+                        item.drink.name,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.customizationSummary,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(fontSize: 11.5),
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          BrutalistFormatters.price(item.totalPrice),
-                          style: const TextStyle(
-                            fontFamily: BrutalistTheme.monoFont,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 14,
-                          ),
+                    GestureDetector(
+                      onTap: () => state.removeCartItem(item.id),
+                      child: const Padding(
+                        padding: EdgeInsets.only(left: 8),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: BrutalistColors.taupe,
                         ),
-                        QuantityStepper(
-                          quantity: item.quantity,
-                          compact: true,
-                          onDecrement: () => state.decrementCartItem(item.id),
-                          onIncrement: () => state.incrementCartItem(item.id),
-                        ),
-                      ],
+                      ),
                     ),
                   ],
                 ),
-              ),
+                const SizedBox(height: 4),
+                Text(
+                  item.customizationSummary,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      BrutalistFormatters.price(item.totalPrice),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    QuantityStepper(
+                      quantity: item.quantity,
+                      compact: true,
+                      onDecrement: () => state.decrementCartItem(item.id),
+                      onIncrement: () => state.incrementCartItem(item.id),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../state/cafe_app_state.dart';
 import '../theme/brutalist_theme.dart';
-import '../widgets/brutalist_badge.dart';
 import '../widgets/brutalist_button.dart';
+import '../widgets/brutalist_card.dart';
 import 'home_menu_screen.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -64,62 +64,67 @@ class _AuthScreenState extends State<AuthScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 28, 20, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.local_cafe_outlined,
+                    size: 22,
+                    color: BrutalistColors.caramel,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Cafe Bliss',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Text(
+                _isSignUp ? 'Create Account' : 'Welcome Back',
+                style: Theme.of(context).textTheme.displaySmall,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _isSignUp
+                    ? 'Join to bookmark drinks, manage your cart, and track pickup orders.'
+                    : 'Sign in to pick up right where your last brew left off.',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 24),
               Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: BrutalistColors.concrete,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: BrutalistColors.black,
-                      width: BrutalistTheme.borderWidth,
-                    ),
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: BrutalistColors.softSurface,
+                  borderRadius: BorderRadius.circular(
+                    BrutalistTheme.controlRadius,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    const BrutalistBadge(label: 'AUTH // LOCAL ACCESS'),
-                    const SizedBox(height: 12),
-                    Text(
-                      _isSignUp ? 'CREATE ACCOUNT' : 'MEMBER LOGIN',
-                      style: Theme.of(context).textTheme.displaySmall,
+                    Expanded(
+                      child: _ModePill(
+                        label: 'Login',
+                        selected: !_isSignUp,
+                        onTap: () => setState(() => _isSignUp = false),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _isSignUp
-                          ? 'Register locally to save favorites, cart, and orders.'
-                          : 'Sign in to access your saved cafe profile.',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                    Expanded(
+                      child: _ModePill(
+                        label: 'Sign Up',
+                        selected: _isSignUp,
+                        onTap: () => setState(() => _isSignUp = true),
+                      ),
                     ),
                   ],
                 ),
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: _ModeCell(
-                      label: 'LOGIN',
-                      selected: !_isSignUp,
-                      hasRightBorder: true,
-                      onTap: () => setState(() => _isSignUp = false),
-                    ),
-                  ),
-                  Expanded(
-                    child: _ModeCell(
-                      label: 'SIGN UP',
-                      selected: _isSignUp,
-                      hasRightBorder: false,
-                      onTap: () => setState(() => _isSignUp = true),
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
+              const SizedBox(height: 20),
+              BrutalistCard(
+                padding: const EdgeInsets.all(18),
                 child: Form(
                   key: _formKey,
                   child: Column(
@@ -127,7 +132,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     children: [
                       if (_isSignUp) ...[
                         Text(
-                          'FULL NAME',
+                          'Full Name',
                           style: Theme.of(context).textTheme.labelLarge,
                         ),
                         const SizedBox(height: 6),
@@ -135,20 +140,24 @@ class _AuthScreenState extends State<AuthScreen> {
                           controller: _nameController,
                           textInputAction: TextInputAction.next,
                           decoration: const InputDecoration(
-                            hintText: 'e.g. Sokha Dara',
+                            hintText: 'e.g. Hem Eamsocheat',
+                            prefixIcon: Icon(
+                              Icons.person_outline_rounded,
+                              color: BrutalistColors.taupe,
+                            ),
                           ),
                           validator: (value) {
                             if (!_isSignUp) return null;
                             if (value == null || value.trim().length < 2) {
-                              return 'Enter your name';
+                              return 'Please enter your name';
                             }
                             return null;
                           },
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                       ],
                       Text(
-                        'EMAIL ADDRESS',
+                        'Email Address',
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const SizedBox(height: 6),
@@ -158,6 +167,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         textInputAction: TextInputAction.next,
                         decoration: const InputDecoration(
                           hintText: 'you@example.com',
+                          prefixIcon: Icon(
+                            Icons.mail_outline_rounded,
+                            color: BrutalistColors.taupe,
+                          ),
                         ),
                         validator: (value) {
                           final text = value?.trim() ?? '';
@@ -167,9 +180,9 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 16),
                       Text(
-                        'PASSWORD',
+                        'Password',
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const SizedBox(height: 6),
@@ -180,6 +193,10 @@ class _AuthScreenState extends State<AuthScreen> {
                         onFieldSubmitted: (_) => _submit(),
                         decoration: InputDecoration(
                           hintText: 'Minimum 6 characters',
+                          prefixIcon: const Icon(
+                            Icons.lock_outline_rounded,
+                            color: BrutalistColors.taupe,
+                          ),
                           suffixIcon: IconButton(
                             onPressed: () {
                               setState(
@@ -190,7 +207,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               _obscurePassword
                                   ? Icons.visibility_outlined
                                   : Icons.visibility_off_outlined,
-                              color: BrutalistColors.black,
+                              color: BrutalistColors.taupe,
                             ),
                           ),
                         ),
@@ -201,20 +218,21 @@ class _AuthScreenState extends State<AuthScreen> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 22),
                       BrutalistButton(
-                        label: _isSignUp ? '[ CREATE ACCOUNT ]' : '[ LOGIN ]',
+                        label: _isSignUp ? 'Create Account' : 'Login',
                         onPressed: _submit,
                       ),
-                      const SizedBox(height: 14),
-                      Text(
-                        'OFFLINE MODE // DATA STORED LOCALLY ON DEVICE.',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontFamily: BrutalistTheme.monoFont,
-                          fontSize: 10.5,
-                        ),
-                      ),
                     ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Center(
+                child: Text(
+                  'Offline mode — your profile is saved locally on this device.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 12,
                   ),
                 ),
               ),
@@ -226,51 +244,36 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 }
 
-class _ModeCell extends StatelessWidget {
-  const _ModeCell({
+class _ModePill extends StatelessWidget {
+  const _ModePill({
     required this.label,
     required this.selected,
-    required this.hasRightBorder,
     required this.onTap,
   });
 
   final String label;
   final bool selected;
-  final bool hasRightBorder;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: selected ? BrutalistColors.black : BrutalistColors.surface,
-          border: Border(
-            bottom: const BorderSide(
-              color: BrutalistColors.black,
-              width: BrutalistTheme.borderWidth,
-            ),
-            right: hasRightBorder
-                ? const BorderSide(
-                    color: BrutalistColors.black,
-                    width: BrutalistTheme.borderWidth,
-                  )
-                : BorderSide.none,
-          ),
+          color: selected ? BrutalistColors.espresso : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
         ),
         alignment: Alignment.center,
         child: Text(
           label,
           style: TextStyle(
-            fontFamily: BrutalistTheme.monoFont,
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1.0,
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
             color: selected
-                ? BrutalistColors.background
-                : BrutalistColors.black,
+                ? BrutalistColors.surface
+                : BrutalistColors.taupe,
           ),
         ),
       ),

@@ -6,62 +6,69 @@ class BrutalistBadge extends StatelessWidget {
   const BrutalistBadge({
     super.key,
     required this.label,
+    this.highlighted = false,
     this.inverted = false,
-    this.accentRed = false,
   });
 
   final String label;
+  final bool highlighted;
   final bool inverted;
-  final bool accentRed;
 
   factory BrutalistBadge.forTag(String tag, {Key? key}) {
     final normalized = tag.toUpperCase();
-    final isAlert = normalized == 'BEST SELLER' || normalized == 'NEW';
+    final isHighlight = normalized == 'BEST SELLER' || normalized == 'NEW';
     final isDone = normalized == 'COMPLETED' || normalized == 'READY';
+    final display = _toTitleCase(tag);
     return BrutalistBadge(
       key: key,
-      label: normalized,
+      label: isHighlight ? '★ $display' : display,
+      highlighted: isHighlight,
       inverted: isDone,
-      accentRed: isAlert,
     );
+  }
+
+  static String _toTitleCase(String text) {
+    return text
+        .toLowerCase()
+        .split(' ')
+        .map(
+          (word) => word.isEmpty
+              ? word
+              : '${word[0].toUpperCase()}${word.substring(1)}',
+        )
+        .join(' ');
   }
 
   @override
   Widget build(BuildContext context) {
     final Color bg;
     final Color fg;
-    final Color border;
 
-    if (accentRed) {
-      bg = BrutalistColors.red;
-      fg = BrutalistColors.background;
-      border = BrutalistColors.red;
-    } else if (inverted) {
-      bg = BrutalistColors.black;
-      fg = BrutalistColors.background;
-      border = BrutalistColors.black;
+    if (inverted) {
+      bg = BrutalistColors.espresso;
+      fg = BrutalistColors.surface;
+    } else if (highlighted) {
+      bg = BrutalistColors.softSurface;
+      fg = BrutalistColors.caramel;
     } else {
-      bg = BrutalistColors.concrete;
-      fg = BrutalistColors.black;
-      border = BrutalistColors.black;
+      bg = BrutalistColors.softSurface;
+      fg = BrutalistColors.taupe;
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        border: Border.all(color: border, width: BrutalistTheme.borderWidth),
+        borderRadius: BorderRadius.circular(BrutalistTheme.pillRadius),
       ),
       child: Text(
-        '[ ${label.toUpperCase()} ]',
+        label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(
-          fontFamily: BrutalistTheme.monoFont,
           color: fg,
-          fontSize: 10,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.7,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
         ),
       ),
     );

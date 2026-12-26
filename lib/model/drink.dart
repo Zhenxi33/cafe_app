@@ -5,8 +5,7 @@ class Drink {
     required this.category,
     required this.price,
     required this.description,
-    required this.imageUrl,
-    this.assetPath,
+    required this.assetPath,
     this.badge,
     this.isFeatured = false,
   });
@@ -16,8 +15,7 @@ class Drink {
   final String category;
   final double price;
   final String description;
-  final String imageUrl;
-  final String? assetPath;
+  final String assetPath;
   final String? badge;
   final bool isFeatured;
 
@@ -27,7 +25,6 @@ class Drink {
     'category': category,
     'price': price,
     'description': description,
-    'imageUrl': imageUrl,
     'assetPath': assetPath,
     'badge': badge,
     'isFeatured': isFeatured,
@@ -39,8 +36,7 @@ class Drink {
     category: json['category'] as String,
     price: (json['price'] as num).toDouble(),
     description: json['description'] as String,
-    imageUrl: json['imageUrl'] as String,
-    assetPath: json['assetPath'] as String?,
+    assetPath: json['assetPath'] as String? ?? '',
     badge: json['badge'] as String?,
     isFeatured: json['isFeatured'] as bool? ?? false,
   );

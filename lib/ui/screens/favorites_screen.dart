@@ -5,7 +5,7 @@ import '../../model/drink.dart';
 import '../../state/cafe_app_state.dart';
 import '../theme/brutalist_theme.dart';
 import '../widgets/brutalist_badge.dart';
-import '../widgets/brutalist_button.dart';
+import '../widgets/brutalist_card.dart';
 import '../widgets/drink_image_frame.dart';
 import '../widgets/empty_state_card.dart';
 import 'product_detail_screen.dart';
@@ -27,14 +27,14 @@ class FavoritesScreen extends StatelessWidget {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text('${drink.name.toUpperCase()} ADDED TO CART')),
+        SnackBar(content: Text('${drink.name} added to cart')),
       );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('SAVED DRINKS')),
+      appBar: AppBar(title: const Text('Favorites')),
       body: ListenableBuilder(
         listenable: state,
         builder: (context, _) {
@@ -45,19 +45,22 @@ class FavoritesScreen extends StatelessWidget {
 
           if (favoriteDrinks.isEmpty) {
             return EmptyStateCard(
-              icon: Icons.favorite_border_sharp,
-              title: '[ NO SAVED ITEMS ]',
-              message: 'Tap the heart on any menu item to bookmark it here.',
-              actionLabel: '[ EXPLORE MENU ]',
+              icon: Icons.favorite_border_rounded,
+              title: 'No favorites yet',
+              message:
+                  'Tap the heart icon on any drink or pastry to save it here for quick reordering.',
+              actionLabel: 'Explore Menu',
               onAction: () => Navigator.of(context).pop(),
             );
           }
 
-          return ListView.builder(
+          return ListView.separated(
+            padding: const EdgeInsets.all(16),
             itemCount: favoriteDrinks.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
             itemBuilder: (context, index) {
               final drink = favoriteDrinks[index];
-              return InkWell(
+              return GestureDetector(
                 onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
@@ -66,91 +69,81 @@ class FavoritesScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: BrutalistColors.surface,
-                    border: Border(
-                      bottom: BorderSide(
-                        color: BrutalistColors.black,
-                        width: BrutalistTheme.borderWidth,
+                child: BrutalistCard(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      DrinkImageFrame(
+                        assetPath: drink.assetPath,
+                        width: 84,
+                        height: 84,
+                        radius: 12,
                       ),
-                    ),
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        DrinkImageFrame(
-                          imageUrl: drink.imageUrl,
-                          assetPath: drink.assetPath,
-                          width: 96,
-                          height: 102,
-                        ),
-                        const VerticalDivider(),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        drink.name,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .titleMedium,
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () =>
-                                          state.toggleFavorite(drink.id),
-                                      child: const Padding(
-                                        padding: EdgeInsets.only(left: 8),
-                                        child: Icon(
-                                          Icons.favorite_sharp,
-                                          color: BrutalistColors.red,
-                                          size: 20,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                Expanded(
+                                  child: Text(
+                                    drink.name,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.titleMedium,
+                                  ),
                                 ),
-                                const SizedBox(height: 6),
-                                BrutalistBadge(label: drink.category),
-                                const SizedBox(height: 10),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      BrutalistFormatters.price(drink.price),
-                                      style: const TextStyle(
-                                        fontFamily: BrutalistTheme.monoFont,
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 14,
-                                      ),
+                                GestureDetector(
+                                  onTap: () => state.toggleFavorite(drink.id),
+                                  child: const Padding(
+                                    padding: EdgeInsets.only(left: 8),
+                                    child: Icon(
+                                      Icons.favorite_rounded,
+                                      color: BrutalistColors.danger,
+                                      size: 20,
                                     ),
-                                    BrutalistButton(
-                                      label: '[ + ADD ]',
-                                      fullWidth: false,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 7,
-                                      ),
-                                      onPressed: () =>
-                                          _quickAddToCart(context, drink),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
+                            const SizedBox(height: 6),
+                            BrutalistBadge.forTag(
+                              drink.badge ?? drink.category,
+                            ),
+                            const SizedBox(height: 10),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  BrutalistFormatters.price(drink.price),
+                                  style: Theme.of(context).textTheme.titleMedium
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                GestureDetector(
+                                  onTap: () => _quickAddToCart(context, drink),
+                                  child: Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: const BoxDecoration(
+                                      color: BrutalistColors.caramel,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.add_rounded,
+                                      size: 18,
+                                      color: BrutalistColors.surface,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               );
